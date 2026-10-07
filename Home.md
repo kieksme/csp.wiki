@@ -1,1 +1,35 @@
-Welcome to the csp wiki!
+**Customer Service Portal** · [Startseite](Home) · [Installation](installation) · [Konfiguration](configuration) · [Betrieb](operations)
+
+---
+
+# Customer Service Portal
+
+Das Customer Service Portal bündelt Notfallkontakt, Operations-Team, Schichtplan, aktuelle Meldungen, Systemstatus, Hilfe und Chat in einer konfigurierbaren React-PWA. Eine gemeinsame Produktbasis versorgt eigenständige Kundenrepos über versionierte npm-Pakete. Frontend und Fastify-API werden pro Kunde getrennt betrieben.
+
+## Einstieg nach Aufgabe
+
+| Aufgabe                                             | Dokumentation                                 |
+| --------------------------------------------------- | --------------------------------------------- |
+| Projekt verstehen                                   | [Architektur und Repository](architecture) |
+| Produkt lokal starten oder Kundeninstanz erstellen  | [Installation](installation)               |
+| Branding, Provider und Runtime einrichten           | [Konfiguration](configuration)             |
+| Kundenportal auf GitHub Pages veröffentlichen       | [Deployment](deployment)                   |
+| Plugins auswählen und verwalten                     | [Plugins und CLI](plugins)                 |
+| Eigenes Plugin entwickeln                           | [Plugin-SDK](plugin-sdk)                   |
+| Prozesse, Ticketvorlagen und FAQ pflegen            | [Inhalte](content)                         |
+| API integrieren und Chat-Streaming verstehen        | [API-Referenz](api)                        |
+| Instanz betreiben und Pakete veröffentlichen        | [Betrieb und Releases](operations)         |
+| Änderungen entwickeln und prüfen                    | [Entwicklung und Tests](development)       |
+| Datenflüsse und öffentliche Informationen verstehen | [Sicherheit und Daten](security)           |
+| Störungen eingrenzen                                | [Fehlerbehebung](troubleshooting)          |
+| Dokumentation pflegen und ins Wiki spiegeln         | [Dokumentation und Wiki](wiki)             |
+
+## Produktgrenzen
+
+Das Portal ist öffentlich und hat keine Anmeldung. Teamkontakte und Alert-Beschreibungen sind öffentlich lesbar. Provider-Schlüssel verbleiben im API-Service. Der Chat beantwortet Fragen anhand der Inhalte und Live-Quellen seiner Instanz; er legt keine Tickets an und verändert keine Alerts oder Schichten.
+
+`apps/demo` verwendet synthetische Daten. `apps/northstar` zeigt eine zweite Marke mit weniger Plugins. Die Kunden-Vorlage startet außerhalb des Demo-Modus und muss für ihre installierten Provider konfiguriert werden.
+
+Die Dokumentation wird im Produktrepo unter `Docs/` gepflegt. Das Wiki zeigt die Dokumentation des zuletzt gespiegelten Release-Tags; Änderungen auf `main` erscheinen dort erst bei der nächsten Veröffentlichung. Details zum Abgleich stehen unter [Dokumentation und Wiki](wiki).
+
+Quellcode: [kieksme/csp](https://github.com/kieksme/csp). Lizenz: [MIT](https://github.com/kieksme/csp/blob/main/LICENSE).

@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/kieksme/csp",
+  "tag": "v0.4.0",
+  "files": [
+    "Home.md",
+    "_Footer.md",
+    "_Header.md",
+    "_Sidebar.md",
+    "api.md",
+    "architecture.md",
+    "configuration.md",
+    "content.md",
+    "deployment.md",
+    "development.md",
+    "installation.md",
+    "operations.md",
+    "plugin-sdk.md",
+    "plugins.md",
+    "security.md",
+    "troubleshooting.md",
+    "wiki.md"
+  ]
+}

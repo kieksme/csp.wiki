@@ -1,0 +1,16 @@
+**Customer Service Portal**
+
+- [Startseite](Home)
+- [Architektur](architecture)
+- [Installation](installation)
+- [Konfiguration](configuration)
+- [Deployment](deployment)
+- [Plugins und CLI](plugins)
+- [Inhalte](content)
+- [API-Referenz](api)
+- [Betrieb und Releases](operations)
+- [Plugin-SDK](plugin-sdk)
+- [Entwicklung und Tests](development)
+- [Sicherheit und Daten](security)
+- [Fehlerbehebung](troubleshooting)
+- [Dokumentation und Wiki](wiki)
