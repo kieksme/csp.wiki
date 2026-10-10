@@ -26,7 +26,7 @@ docker run --rm -p 3001:3001 --env-file customer-runtime.env customer-api
 - `GET /health`: Prozesszustand und registrierte Plugin-IDs. Dies bestätigt **keine** erfolgreiche Provider-Verbindung.
 - `GET /api/v1/team`, `/schedule`, `/alerts`, `/status`: JSON mit Datenstand und Veraltet-Markierung.
 - `GET /api/v1/team/:id/avatar` und `/vcard`: nur Mitglieder des konfigurierten Teams.
-- `POST /api/v1/chat`: `{ "messages": [{ "role": "user", "content": "…" }] }`, Antwort als SSE.
+- `POST /api/v1/chat`: `{ "messages": [{ "role": "user", "content": "…" }] }`, Antwort als SSE mit Absender (`responder`), Quellen und Text pro Antwort.
 
 Nur installierte Plugins registrieren die jeweiligen Routen. API-Antworten sind `no-store`. PWA-Caches enthalten statische Hilfe und Assets; API- und Chat-Daten werden nicht vom Service Worker gecacht. Veraltete Statusdaten werden nicht als aktuelle grüne Verfügbarkeit dargestellt. Die Hotline bleibt auch bei Offline-/Provider-Ausfall nutzbar.
 
@@ -37,7 +37,7 @@ Live-Datenfehler sind über `stale`/`error` sichtbar und können von der externe
 1. Paketnamen vor der ersten Veröffentlichung mit `node scripts/check-package-names.mjs` prüfen. Nicht veröffentlicht heißt nicht, dass Publishing-Rechte für `@kieksme` bestätigt sind.
 2. npm-Scope-Rechte und `NPM_AUTH_TOKEN` als GitHub-Secret einrichten; öffentlichen Paketinhalt prüfen. Reale Kundeninhalte bleiben in Kundenrepos.
 3. Änderungen als Conventional Commits liefern (auch den Squash-Merge-Titel entsprechend setzen): `fix:` erhöht die Patch-Version, `feat:` die Minor-Version, `feat!:` oder `BREAKING CHANGE:` kennzeichnet inkompatible Änderungen. Release Please erstellt daraus automatisch den Changelog und einen Release-PR auf `main`.
-4. Release-PR prüfen und mergen. Release Please erstellt einen GitHub-Release mit Tag `v<version>`. Der anschließende Publish-Job checkt genau diesen Tag aus, validiert und baut die Pakete und veröffentlicht **alle acht Produktpakete** mit derselben neuen Version bei npmjs und GitHub Packages in unabhängigen Jobs, auch wenn sich nur ein Paket geändert hat. Private Apps und Kunden-Vorlage erhalten dieselbe Version, werden aber nicht auf npm veröffentlicht.
+4. Release-PR prüfen und mergen. Release Please erstellt einen GitHub-Release mit Tag `v<version>`. Der anschließende Publish-Job checkt genau diesen Tag aus, validiert und baut die Pakete und veröffentlicht **alle neun Produktpakete** mit derselben neuen Version bei npmjs und GitHub Packages in unabhängigen Jobs, auch wenn sich nur ein Paket geändert hat. Private Apps und Kunden-Vorlage erhalten dieselbe Version, werden aber nicht auf npm veröffentlicht.
 5. Nach erfolgreicher Veröffentlichung bei npmjs ergänzt der npmjs-Publish-Job die GitHub-Release-Notes um Links zu den veröffentlichten npm-Paketversionen. Bei einer Wiederholung über `workflow_dispatch` mit `publish_tag` wird der Paketabschnitt aktualisiert.
 6. Parallel zum Publishing spiegelt der Wiki-Job die Dokumentation aus `docs/` des erzeugten Tags in das zugehörige Wiki-Repository. Der automatische `GITHUB_TOKEN` erhält dafür `contents: write`; das Wiki muss initialisiert sein. Ein fehlgeschlagener Wiki-Job kann über den separaten Wiki-Workflow mit `tag` wiederholt werden. [Einrichtung und Ablauf](wiki).
 7. Kundeninstanzen aktualisieren bewusst Paketversionen und Lockfile; Deployment bleibt unabhängig.

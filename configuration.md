@@ -177,7 +177,9 @@ Quellen: [SIGNL4 OpenAPI](https://connect.signl4.com/api/docs/v3/swagger.json), 
 
 ## KI-Provider
 
-`CSP_CHAT_PROVIDER` ist `openai`, `azure` oder `ollama` (Standard). Außerhalb der Demo ist `CSP_CHAT_MODEL` erforderlich: bei Azure der Deployment-Name, bei Ollama ein lokal installiertes Modell.
+`CSP_CHAT_DEMO` ist eine optionale Runtime-Variable für das Chat-Plugin. Zulässig sind die Strings `true` und `false`; ohne Angabe übernimmt der Chat den globalen Demo-Modus. `CSP_DEMO=true` mit `CSP_CHAT_DEMO=false` lässt Schichten und Status synthetisch, verwendet aber den echten konfigurierten Chat-Provider. `true` erzwingt synthetische Chat-Antworten. Die Variable wird nur serverseitig ausgewertet und nicht in den Frontend-Build übernommen. Bei `false` sind Modell und Provider-Zugangsdaten wie im Live-Modus erforderlich. Der echte Provider erhält die ausgewählten Demo-Quellen und die eingegebenen Nachrichten.
+
+`CSP_CHAT_PROVIDER` ist `openai`, `azure` oder `ollama` (Standard). Bei einem echten Chat-Provider ist `CSP_CHAT_MODEL` erforderlich: bei Azure der Deployment-Name, bei Ollama ein lokal installiertes Modell.
 
 | Provider     | Runtime-Variablen                                                                                                             |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -185,16 +187,17 @@ Quellen: [SIGNL4 OpenAPI](https://connect.signl4.com/api/docs/v3/swagger.json), 
 | Azure OpenAI | `CSP_CHAT_AZURE_API_KEY`, `CSP_CHAT_AZURE_ENDPOINT` als Ressourcen-Origin, beispielsweise `https://resource.openai.azure.com` |
 | Ollama       | `CSP_CHAT_OLLAMA_URL`, Standard `http://localhost:11434`                                                                      |
 
-OpenAI und Azure verwenden Responses mit SSE und `store: false`. Ollama verwendet natives `/api/chat` mit NDJSON. Der Portal-Service übersetzt beide in `sources`, `delta`, `done` und `error` SSE-Ereignisse. Provider-Endpunkte müssen vom API-Container erreichbar sein; `localhost` im Container bezeichnet den Container selbst.
+OpenAI und Azure verwenden Responses mit SSE und `store: false`. Ollama verwendet natives `/api/chat` mit NDJSON. Der Portal-Service übersetzt beide in `responder`, `sources`, `delta`, `done` und `error` SSE-Ereignisse. `responder` kennzeichnet die aktuelle Bereitschaftsperson beziehungsweise das Service-Team pro Antwort; Details stehen im [API-Vertrag](api#absender-und-links-im-chat). Provider-Endpunkte müssen vom API-Container erreichbar sein; `localhost` im Container bezeichnet den Container selbst.
 
-| Variable                 | Standard | Zulässiger Bereich / Bedeutung        |
-| ------------------------ | -------- | ------------------------------------- |
-| `CSP_CHAT_RATE_LIMIT`    | `10`     | 1–1000 Anfragen/Minute/IP.            |
-| `CSP_CHAT_CONCURRENCY`   | `2`      | 1–100 aktive Anfragen je API-Prozess. |
-| `CSP_CHAT_MAX_TOKENS`    | `1024`   | 128–16384 generierte Tokens.          |
-| `CSP_CHAT_CONTEXT_CHARS` | `16000`  | 1000–100000 Zeichen Quellkontext.     |
+| Variable                 | Standard | Zulässiger Bereich / Bedeutung         |
+| ------------------------ | -------- | -------------------------------------- |
+| `CSP_CHAT_RATE_LIMIT`    | `10`     | 1–1000 Anfragen/Minute/IP.             |
+| `CSP_CHAT_CONCURRENCY`   | `2`      | 1–100 aktive Anfragen je API-Prozess.  |
+| `CSP_CHAT_MAX_TOKENS`    | `1024`   | 128–16384 generierte Tokens.           |
+| `CSP_CHAT_TIMEOUT_MS`    | `60000`  | 1000–300000 Millisekunden pro Antwort. |
+| `CSP_CHAT_CONTEXT_CHARS` | `16000`  | 1000–100000 Zeichen Quellkontext.      |
 
-Alle vier Limits sind ganzzahlig. Gesprächshistorie: maximal 20 Nachrichten, 4000 Zeichen je Nachricht, insgesamt 16000 Zeichen. Provider-/Chat-Zeitlimit: 60 Sekunden. Gespräch und API-Antworten werden nicht dauerhaft gespeichert. Externe KI-Provider erhalten die ausgewählten statischen und Live-Quellen dieser Instanz.
+Alle fünf Limits sind optionale, ganzzahlige Runtime-Variablen und werden nicht in den Frontend-Build übernommen. Gesprächshistorie: maximal 20 Nachrichten, 4000 Zeichen je Nachricht, insgesamt 16000 Zeichen. Das Provider-/Chat-Zeitlimit beträgt standardmäßig 60 Sekunden; für langsame lokale Modelle kann es auf bis zu fünf Minuten erhöht werden. Gespräch und API-Antworten werden nicht dauerhaft gespeichert. Externe KI-Provider erhalten die ausgewählten statischen und Live-Quellen dieser Instanz.
 
 Quellen: [OpenAI Responses](https://developers.openai.com/api/docs/guides/streaming-responses), [Azure Responses](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses), [Ollama Chat](https://docs.ollama.com/api/chat).
 
@@ -224,3 +227,32 @@ Priorität: zentrale Defaults → Profil → unterstützte öffentliche Env-Over
 `csp migrate` ergänzt ein Basisprofil aus der alten Plugin-Liste, ohne bestehende Dateien zu überschreiben oder zu löschen. Bestehende `.env.branding`-Werte und explizite Overrides werden weiter gelesen. Kundenspezifische TypeScript-Konfiguration, Styles und Komponenten müssen vor Entfernung der alten Einstiege auf die gemeinsame Schnittstelle abgebildet und verglichen werden. Die CLI migriert solche Anpassungen nicht automatisch. Alte `portal.plugins.json`-Instanzen unterstützen weiterhin Plugin-Verwaltung.
 
 Das Editor-Schema liegt im CLI-Paket unter `runtime/portal.schema.json`. Es dokumentiert die Profilstruktur; die Zod-Validierung im Loader ist maßgeblich. Die deklarative Avatar-Datei enthält getrennte `ids` und `names`, lokale Webdateien oder HTTP(S)-URLs. Provider-IDs haben Vorrang vor normalisierten Namen; fehlerhafte Bilder fallen auf Initialen zurück.
+
+## Header-Hintergrundgrafik
+
+`--hero-background-image` ist eine optionale öffentliche CSS-Einstellung für die gesamte Header-Fläche (Standard `none`). Sie akzeptiert einen CSS-Bildwert, etwa `url('../public/header-waves.svg')`, im per `package.json` unter `csp.stylesheet` eingebundenen Kunden-Stylesheet. Lokale URLs sind relativ zu diesem Stylesheet und werden beim Frontend-Build als Assets aufgelöst. Die Grafik wird mittig mit `cover` skaliert; transparente Bereiche zeigen die konfigurierte Header-Farbe. Es ist keine API-Runtime-Variable und kein Provider-Geheimnis. Ein Austausch der Datei oder URL erfordert einen neuen Frontend-Build. Siehe [Header-Gestaltung](plugin-sdk#dekorativer-header-hintergrund).
+
+## Teams-Support
+
+Optionales `@kieksme/csp-plugin-teams`; [vollständige Einrichtung](teams-support). Alle folgenden Werte sind API-Runtime-Konfiguration. `chatSupport` im Profil enthält ausschließlich öffentliche Frontend-Einstellungen und wird beim Build festgelegt. Zulässige Modi: `teams` oder `demo`. Im Teams-Modus sind `tenantId` und `clientId` als GUID sowie der vollständige API-`scope` Pflicht; Teams-Plugin muss installiert sein. Demo-Modus erfordert das synthetische Portal.
+
+| Variable                     | Standard                                 | Pflicht und Grenzen                                         |
+| ---------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
+| `CSP_TEAMS_ENABLED`          | `false`                                  | `true`/`false`; aktiviert produktiven Support               |
+| `CSP_TEAMS_DEMO`             | `false`                                  | `true`/`false`; nur mit `CSP_DEMO=true` und ohne Live-Teams |
+| `CSP_CHAT_DATABASE_URL`      | keiner                                   | Live: PostgreSQL-URL, Secret; eigene Datenbank              |
+| `CSP_CHAT_RETENTION_DAYS`    | `30`                                     | Ganzzahl 1–365; Portal-Daten nach Inaktivität löschen       |
+| `CSP_ENTRA_TENANT_ID`        | keiner                                   | Live: Tenant-GUID, entspricht Frontend                      |
+| `CSP_ENTRA_API_AUDIENCE`     | keiner                                   | Live: v2-API-Application-ID                                 |
+| `CSP_ENTRA_API_SCOPE`        | `Chat.Access`                            | Delegierter Scope, nicht leer                               |
+| `CSP_ENTRA_PORTAL_CLIENT_ID` | keiner                                   | Live: SPA-App-GUID, entspricht Frontend                     |
+| `CSP_TEAMS_APP_ID`           | keiner                                   | Live: Bot-App-GUID                                          |
+| `CSP_TEAMS_APP_SECRET`       | keiner                                   | Live: Bot-App-Secret, ausschließlich Runtime                |
+| `CSP_TEAMS_TEAM_ID`          | keiner                                   | Live: tatsächliche Teams-Team-ID, nicht leer                |
+| `CSP_TEAMS_CHANNEL_ID`       | keiner                                   | Live: Standard-Channel-ID, nicht leer                       |
+| `CSP_TEAMS_SUPPORT_GROUP_ID` | keiner                                   | Live: Entra-Gruppen-GUID                                    |
+| `CSP_TEAMS_SERVICE_URL`      | `https://smba.trafficmanager.net/teams/` | Microsoft-Service-URL; Public/GCC/GCC High/DoD-Hosts        |
+
+Frontend-Scope: `api://<CSP_ENTRA_API_AUDIENCE>/<CSP_ENTRA_API_SCOPE>`. Für Live-Support müssen alle Pflichtwerte gesetzt sein; fehlende Werte oder abweichendes Frontend-/Runtime-Profil verhindern den API-Start. Chat-Limits und Provider-Konfiguration gelten weiter. Ein API-Replikat mit `Recreate` verwenden.
+
+Kundenstyles können in `package.json` unter `csp.stylesheet` als Pfad relativ zum Kundenrepo angegeben werden. Die CLI importiert sie nach den Core-Styles und stellt referenzierte Profil-Assets vor Vites HTML-Fallback bereit. Damit benötigen Kunden beim Produktupdate keine entsprechenden CLI-Übergangspatches mehr.

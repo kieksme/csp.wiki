@@ -14,3 +14,4 @@
 - [Sicherheit und Daten](security)
 - [Fehlerbehebung](troubleshooting)
 - [Dokumentation und Wiki](wiki)
+- [Teams-Support und Übernahme](teams-support)
