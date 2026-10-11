@@ -55,3 +55,7 @@ CI prüft Typen, Unit-/Integrationstests, alle Builds, gepackte Pakete in einer 
 ## Weitere Betriebsdokumentation
 
 [Deployment](deployment) beschreibt GitHub Pages und den API-Host, [API](api) die Antworten und SSE-Ereignisse, [Fehlerbehebung](troubleshooting) häufige Störungen.
+
+## Infrastruktur der eingerichteten Instanzen
+
+Die [Infrastrukturübersicht](infrastructure) dokumentiert Hosting, Netzgrenzen, Releasewege und den belegten Live-Stand. Details: [Coolify](infrastructure-coolify), [Thinkport und Teams](infrastructure-thinkport), [Lieferkette und Wiederherstellung](infrastructure-operations).

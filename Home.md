@@ -8,25 +8,31 @@ Das Customer Service Portal bündelt Notfallkontakt, Operations-Team, Schichtpla
 
 ## Einstieg nach Aufgabe
 
-| Aufgabe                                             | Dokumentation                                 |
-| --------------------------------------------------- | --------------------------------------------- |
-| Projekt verstehen                                   | [Architektur und Repository](architecture) |
-| Produkt lokal starten oder Kundeninstanz erstellen  | [Installation](installation)               |
-| Branding, Provider und Runtime einrichten           | [Konfiguration](configuration)             |
-| Kundenportal auf GitHub Pages veröffentlichen       | [Deployment](deployment)                   |
-| Plugins auswählen und verwalten                     | [Plugins und CLI](plugins)                 |
-| Eigenes Plugin entwickeln                           | [Plugin-SDK](plugin-sdk)                   |
-| Prozesse, Ticketvorlagen und FAQ pflegen            | [Inhalte](content)                         |
-| API integrieren und Chat-Streaming verstehen        | [API-Referenz](api)                        |
-| Instanz betreiben und Pakete veröffentlichen        | [Betrieb und Releases](operations)         |
-| Änderungen entwickeln und prüfen                    | [Entwicklung und Tests](development)       |
-| Datenflüsse und öffentliche Informationen verstehen | [Sicherheit und Daten](security)           |
-| Störungen eingrenzen                                | [Fehlerbehebung](troubleshooting)          |
-| Dokumentation pflegen und ins Wiki spiegeln         | [Dokumentation und Wiki](wiki)             |
+| Aufgabe                                             | Dokumentation                                           |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| Infrastruktur und Instanzstand                      | [Infrastrukturübersicht](infrastructure)             |
+| Acme und NetCom BW betreiben                        | [Coolify-Infrastruktur](infrastructure-coolify)      |
+| Slack-Support installieren                          | [Slack-Support](slack-support)                       |
+| Thinkport-Hosting und Teams verstehen               | [Thinkport-Infrastruktur](infrastructure-thinkport)  |
+| Releases, Monitoring und Restore planen             | [Lieferkette und Betrieb](infrastructure-operations) |
+| Projekt verstehen                                   | [Architektur und Repository](architecture)           |
+| Produkt lokal starten oder Kundeninstanz erstellen  | [Installation](installation)                         |
+| Branding, Provider und Runtime einrichten           | [Konfiguration](configuration)                       |
+| Kundenportal auf GitHub Pages veröffentlichen       | [Deployment](deployment)                             |
+| Plugins auswählen und verwalten                     | [Plugins und CLI](plugins)                           |
+| Eigenes Plugin entwickeln                           | [Plugin-SDK](plugin-sdk)                             |
+| Prozesse, Ticketvorlagen und FAQ pflegen            | [Inhalte](content)                                   |
+| API integrieren und Chat-Streaming verstehen        | [API-Referenz](api)                                  |
+| Instanz betreiben und Pakete veröffentlichen        | [Betrieb und Releases](operations)                   |
+| Änderungen entwickeln und prüfen                    | [Entwicklung und Tests](development)                 |
+| Datenflüsse und öffentliche Informationen verstehen | [Sicherheit und Daten](security)                     |
+| Portal für Browser-Agenten über WebMCP öffnen       | [WebMCP](webmcp)                                     |
+| Störungen eingrenzen                                | [Fehlerbehebung](troubleshooting)                    |
+| Dokumentation pflegen und ins Wiki spiegeln         | [Dokumentation und Wiki](wiki)                       |
 
 ## Produktgrenzen
 
-Die Standard-Module sind öffentlich. Das optionale [Teams-Support-Plugin](teams-support) schützt gespeicherte Chat-Gespräche über Entra-Anmeldung. Teamkontakte und Alert-Beschreibungen sind öffentlich lesbar. Provider-Schlüssel verbleiben im API-Service. Der Chat beantwortet Fragen anhand der Inhalte und Live-Quellen seiner Instanz; er legt keine Tickets an und verändert keine Alerts oder Schichten.
+Die Standard-Module sind öffentlich. Die optionalen Support-Plugins für [Teams](teams-support) und [Slack](slack-support) schützen gespeicherte Chat-Gespräche über Entra-Anmeldung. Teamkontakte und Alert-Beschreibungen sind öffentlich lesbar. Provider-Schlüssel verbleiben im API-Service. Der Chat beantwortet Fragen anhand der Inhalte und Live-Quellen seiner Instanz; er legt keine Tickets an und verändert keine Alerts oder Schichten. Per WebMCP lesen Browser-Agenten dieselben öffentlichen Daten (standardmäßig an, abschaltbar); auch dabei werden keine Tickets angelegt.
 
 `apps/demo` verwendet synthetische Daten. `apps/northstar` zeigt eine zweite Marke mit weniger Plugins. Die Kunden-Vorlage startet außerhalb des Demo-Modus und muss für ihre installierten Provider konfiguriert werden.
 

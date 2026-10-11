@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/kieksme/csp",
-  "tag": "v0.8.0",
+  "tag": "v0.9.0",
   "files": [
     "Home.md",
     "_Footer.md",
@@ -12,13 +12,19 @@
     "content.md",
     "deployment.md",
     "development.md",
+    "infrastructure-coolify.md",
+    "infrastructure-operations.md",
+    "infrastructure-thinkport.md",
+    "infrastructure.md",
     "installation.md",
     "operations.md",
     "plugin-sdk.md",
     "plugins.md",
     "security.md",
+    "slack-support.md",
     "teams-support.md",
     "troubleshooting.md",
+    "webmcp.md",
     "wiki.md"
   ]
 }

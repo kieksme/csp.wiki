@@ -10,29 +10,30 @@ Neue Kundeninstanzen werden über `portal.config.json` konfiguriert. Kopiere zus
 
 Das Profil verwendet Schema-Version 1. Die folgenden Felder bilden die vollständige Profilstruktur ab; unbekannte Felder werden abgelehnt. Pflichtfelder sind `schemaVersion`, `id`, `branding.name`, `contact.phone`, `contentFile` und `plugins`. Optionale Werte verwenden die Core-Defaults.
 
-| Feld                   | Bedeutung / Standard                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `schemaVersion`        | Muss `1` sein.                                                                                                                                               |
-| `id`                   | Instanzkennung; Kleinbuchstaben, Zahlen und Bindestriche, erstes Zeichen Buchstabe oder Zahl.                                                                |
-| `branding.name`        | Portal-/Kundenname.                                                                                                                                          |
-| `branding.tagline`     | Hauptüberschrift; Standard `Wir sind für Sie da.`                                                                                                            |
-| `branding.description` | Beschreibung; Standard `Ihr direkter Kontakt zum Operations-Team.`                                                                                           |
-| `branding.logoFile`    | Lokale Logodatei relativ zum Profilverzeichnis; wird als Webasset ausgeliefert.                                                                              |
-| `branding.iconFile`    | Lokale Bilddatei für generierte PWA-Icons; sonst neutrales Symbol.                                                                                           |
-| `theme.mode`           | Anfangsauswahl `light`, `dark` oder `system`; Standard `system`.                                                                                             |
-| `theme.tokens`         | Designwerte; vollständige Liste unten.                                                                                                                       |
-| `theme.darkTokens`     | Designwerte für den Dunkelmodus; überschreiben nur angegebene Werte aus `tokens`.                                                                            |
-| `contact.phone`        | Hotline; 3–40 Zeichen aus Zahlen, Leerzeichen, Klammern und Bindestrichen, optional führendes `+`.                                                           |
-| `contact.label`        | Hotline-Beschriftung; Standard `Operations-Hotline`.                                                                                                         |
-| `public.apiUrl`        | Öffentliche API-Adresse, optional mit Proxy-Präfix, ohne `/api/v1`; Standard `http://localhost:3001`.                                                        |
-| `public.basePath`      | `/` oder etwa `/kundenportal/`; führender und abschließender Slash, Pfadsegmente aus Buchstaben, Zahlen, `_` und `-`.                                        |
-| `public.domain`        | Öffentliche Origin für den Canonical-Link; richtet keine Domain oder DNS-Einträge ein.                                                                       |
-| `public.pollMs`        | Ganzzahliges Browser-Polling in Millisekunden, mindestens `1000`; Standard `60000`.                                                                          |
-| `public.demo`          | `true` aktiviert gekennzeichnete synthetische Provider-Daten; Standard `false`.                                                                              |
-| `public.staticDemo`    | `true` aktiviert browserseitige synthetische Daten ohne API-Anbindung; erfordert `public.demo: true` beziehungsweise den wirksamen Override `CSP_DEMO=true`. |
-| `contentFile`          | JSON-Datei für Prozesse, Ticketlinks/-vorlagen und FAQ.                                                                                                      |
-| `avatarsFile`          | Optionale JSON-Datei mit eigenen Mitarbeiterbildern; Format unten.                                                                                           |
-| `plugins`              | Liste installierter Plugin-Paketnamen ohne Duplikate; leere Liste möglich.                                                                                   |
+| Feld                   | Bedeutung / Standard                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion`        | Muss `1` sein.                                                                                                                                                  |
+| `id`                   | Instanzkennung; Kleinbuchstaben, Zahlen und Bindestriche, erstes Zeichen Buchstabe oder Zahl.                                                                   |
+| `branding.name`        | Portal-/Kundenname.                                                                                                                                             |
+| `branding.tagline`     | Hauptüberschrift; Standard `Wir sind für Sie da.`                                                                                                               |
+| `branding.description` | Beschreibung; Standard `Ihr direkter Kontakt zum Operations-Team.`                                                                                              |
+| `branding.logoFile`    | Lokale Logodatei relativ zum Profilverzeichnis; wird als Webasset ausgeliefert.                                                                                 |
+| `branding.iconFile`    | Lokale Bilddatei für generierte PWA-Icons; sonst neutrales Symbol.                                                                                              |
+| `theme.mode`           | Anfangsauswahl `light`, `dark` oder `system`; Standard `system`.                                                                                                |
+| `theme.tokens`         | Designwerte; vollständige Liste unten.                                                                                                                          |
+| `theme.darkTokens`     | Designwerte für den Dunkelmodus; überschreiben nur angegebene Werte aus `tokens`.                                                                               |
+| `contact.phone`        | Hotline; 3–40 Zeichen aus Zahlen, Leerzeichen, Klammern und Bindestrichen, optional führendes `+`.                                                              |
+| `contact.label`        | Hotline-Beschriftung; Standard `Operations-Hotline`.                                                                                                            |
+| `public.apiUrl`        | Öffentliche API-Adresse, optional mit Proxy-Präfix, ohne `/api/v1`; Standard `http://localhost:3001`.                                                           |
+| `public.basePath`      | `/` oder etwa `/kundenportal/`; führender und abschließender Slash, Pfadsegmente aus Buchstaben, Zahlen, `_` und `-`.                                           |
+| `public.domain`        | Öffentliche Origin für den Canonical-Link; richtet keine Domain oder DNS-Einträge ein.                                                                          |
+| `public.pollMs`        | Ganzzahliges Browser-Polling in Millisekunden, mindestens `1000`; Standard `60000`.                                                                             |
+| `public.demo`          | `true` aktiviert gekennzeichnete synthetische Provider-Daten; Standard `false`.                                                                                 |
+| `public.staticDemo`    | `true` aktiviert browserseitige synthetische Daten ohne API-Anbindung; erfordert `public.demo: true` beziehungsweise den wirksamen Override `CSP_DEMO=true`.    |
+| `public.webmcp`        | `false` schaltet die WebMCP-Tools für Browser-Agenten ab; Standard `true` (an). Wirkt beim Build im Frontend, Override `CSP_WEBMCP`; siehe [WebMCP](webmcp). |
+| `contentFile`          | JSON-Datei für Prozesse, Ticketlinks/-vorlagen und FAQ.                                                                                                         |
+| `avatarsFile`          | Optionale JSON-Datei mit eigenen Mitarbeiterbildern; Format unten.                                                                                              |
+| `plugins`              | Liste installierter Plugin-Paketnamen ohne Duplikate; leere Liste möglich.                                                                                      |
 
 Beispiel für eine Kundeninstanz mit Kontakt und Inhalten, ohne Provider-Anbindung:
 
@@ -158,6 +159,7 @@ Die folgenden Variablen überschreiben die entsprechenden Profilwerte. `CSP_COLO
 | `CSP_CONTENT_PATH`                           | JSON-Datei für Prozesse, Tickets und FAQ; Vorlage `content.json`                          |
 | `CSP_POLL_MS`                                | Browser-Polling; mindestens 1000 ms, Standard 60000 ms                                    |
 | `CSP_DEMO`                                   | Nur `true` aktiviert synthetische Daten, sichtbar gekennzeichnet                          |
+| `CSP_WEBMCP`                                 | `false` schaltet WebMCP ab, `true` (Standard) lässt es an; andere Werte sind ungültig     |
 
 Prozesstexte und FAQ-Antworten unterstützen Markdown ohne HTML-Ausführung. Ticketvorlagen bleiben einfacher Text. JSON-Inhalte werden beim Build validiert und in das Frontend eingebunden; dieselbe Datei wird im API-Service als Chat-Wissensbasis gelesen. Inhaltsänderungen erfordern einen neuen Frontend-Build und API-Neustart.
 
@@ -234,7 +236,7 @@ Das Editor-Schema liegt im CLI-Paket unter `runtime/portal.schema.json`. Es doku
 
 ## Teams-Support
 
-Optionales `@kieksme/csp-plugin-teams`; [vollständige Einrichtung](teams-support). Alle folgenden Werte sind API-Runtime-Konfiguration. `chatSupport` im Profil enthält ausschließlich öffentliche Frontend-Einstellungen und wird beim Build festgelegt. Zulässige Modi: `teams` oder `demo`. Im Teams-Modus sind `tenantId` und `clientId` als GUID sowie der vollständige API-`scope` Pflicht; Teams-Plugin muss installiert sein. Demo-Modus erfordert das synthetische Portal. Optionales `chatSupport.auth`: `msal` (Standard bei fehlender Angabe) oder `session`. Build-Einstellung; im Session-Modus verwendet der Browser die vorhandene gleichursprüngliche Portal-Sitzung und erhält nur den API-bestätigten Anzeigenamen. Ein vertrauenswürdiger Gateway muss ein delegiertes API-Token mit passendem Tenant, Audience und `Chat.Access`-Scope ausschließlich serverseitig weitergeben. Die API-Tokenprüfung bleibt unverändert. API und Web-Gateway dürfen nicht direkt öffentlich erreichbar sein; schreibende Cookie-Anfragen benötigen Origin-/CSRF-Prüfung. Demo-Modus benötigt keine Anmeldung.
+Optionales `@kieksme/csp-plugin-teams`; [vollständige Einrichtung](teams-support). Alle folgenden Werte sind API-Runtime-Konfiguration. `chatSupport` im Profil enthält ausschließlich öffentliche Frontend-Einstellungen und wird beim Build festgelegt. Zulässige Modi: `teams`, `slack` oder `demo`. In beiden Live-Modi sind `tenantId` und `clientId` als GUID sowie der vollständige API-`scope` Pflicht; Das zum Modus passende Support-Plugin muss installiert sein; beide Supporttransporte gemeinsam sind ausgeschlossen. Demo-Modus erfordert das synthetische Portal. Optionales `chatSupport.auth`: `msal` (Standard bei fehlender Angabe) oder `session`. Build-Einstellung; im Session-Modus verwendet der Browser die vorhandene gleichursprüngliche Portal-Sitzung und erhält nur den API-bestätigten Anzeigenamen. Ein vertrauenswürdiger Gateway muss ein delegiertes API-Token mit passendem Tenant, Audience und `Chat.Access`-Scope ausschließlich serverseitig weitergeben. Die API-Tokenprüfung bleibt unverändert. API und Web-Gateway dürfen nicht direkt öffentlich erreichbar sein; schreibende Cookie-Anfragen benötigen Origin-/CSRF-Prüfung. Demo-Modus benötigt keine Anmeldung.
 
 | Variable                     | Standard                                 | Pflicht und Grenzen                                                                                                                   |
 | ---------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -257,3 +259,26 @@ Optionales `@kieksme/csp-plugin-teams`; [vollständige Einrichtung](teams-suppor
 Frontend-Scope: `api://<CSP_ENTRA_API_AUDIENCE>/<CSP_ENTRA_API_SCOPE>`. Für Live-Support müssen alle Pflichtwerte gesetzt sein; fehlende Werte oder abweichendes Frontend-/Runtime-Profil verhindern den API-Start. Chat-Limits und Provider-Konfiguration gelten weiter. Ein API-Replikat mit `Recreate` verwenden.
 
 Kundenstyles können in `package.json` unter `csp.stylesheet` als Pfad relativ zum Kundenrepo angegeben werden. Die CLI importiert sie nach den Core-Styles und stellt referenzierte Profil-Assets vor Vites HTML-Fallback bereit. Damit benötigen Kunden beim Produktupdate keine entsprechenden CLI-Übergangspatches mehr.
+
+## Slack-Support
+
+Optionales `@kieksme/csp-plugin-slack`; [Installation und Betrieb](slack-support). Alle folgenden Werte sind **API-Runtime**-Konfiguration und gehören niemals in `VITE_*`, das Frontend-Profil oder Build-Secrets. `chatSupport.mode: "slack"` ist eine öffentliche Build-Einstellung; `tenantId`, `clientId`, `scope` und optional `auth` folgen den Entra-Regeln im Abschnitt Teams-Support. Der Portal-Login bleibt Entra; Supportrechte werden über Slack geprüft.
+
+| Variable                     | Standard / Pflicht          | Zweck und zulässige Werte                                                                                                                                                                                |
+| ---------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CSP_SLACK_ENABLED`          | `false`                     | `true`/`false`; aktiviert Live-Slack. Bei Slack-Live-Profil Pflicht `true`.                                                                                                                              |
+| `CSP_SLACK_DEMO`             | `false`                     | `true`/`false`; nur mit `CSP_DEMO=true`, `CSP_SLACK_ENABLED=false` und Profilmodus `demo`.                                                                                                               |
+| `CSP_SLACK_BOT_TOKEN`        | Kein Standard; Pflicht live | Bot-Token `xoxb-…`, Secret; wird für Slack Web API verwendet.                                                                                                                                            |
+| `CSP_SLACK_SIGNING_SECRET`   | Kein Standard; Pflicht live | Secret mit mindestens 16 Zeichen; HMAC-Verifikation der Callbacks.                                                                                                                                       |
+| `CSP_SLACK_APP_ID`           | Kein Standard; Pflicht live | Slack-App-ID `A…`, Großbuchstaben/Ziffern, mindestens drei Zeichen; isoliert Callback-App.                                                                                                               |
+| `CSP_SLACK_TEAM_ID`          | Kein Standard; Pflicht live | Workspace-ID `T…`, gleiche Syntax; genau ein Workspace.                                                                                                                                                  |
+| `CSP_SLACK_CHANNEL_ID`       | Kein Standard; Pflicht live | Channel-ID `C…` oder `G…`, gleiche Syntax; aktiver interner Channel mit Bot-Mitgliedschaft.                                                                                                              |
+| `CSP_SLACK_SUPPORT_USER_IDS` | Kein Standard; Pflicht live | Kommaseparierte Liste mit 1–100 Nutzer-IDs `U…`/`W…`; Großbuchstaben/Ziffern, mindestens drei Zeichen. Jede Aktion erfordert zusätzlich aktuelle Channel-Mitgliedschaft und aktiven menschlichen Nutzer. |
+| `CSP_CHAT_DATABASE_URL`      | Kein Standard; Pflicht live | Eigene PostgreSQL-URL `postgres://` oder `postgresql://`; gemeinsame Gesprächs-/Outbox-/Inbox-Speicherung, Server-Secret.                                                                                |
+| `CSP_CHAT_RETENTION_DAYS`    | `30`                        | Ganze Zahl 1–365; löscht Portal-Gespräche nach dieser Anzahl Tage ohne Aktivität samt Queues und Empfangsbelegen. Slack und Backups behalten ihre eigene Aufbewahrung.                                   |
+| `CSP_ENTRA_TENANT_ID`        | Kein Standard; Pflicht live | GUID des Portal-Tenants; Eigentümerprüfung.                                                                                                                                                              |
+| `CSP_ENTRA_API_AUDIENCE`     | Kein Standard; Pflicht live | GUID der API-App; JWT-Audience.                                                                                                                                                                          |
+| `CSP_ENTRA_API_SCOPE`        | `Chat.Access`               | Nichtleerer delegierter API-Scope; muss dem öffentlichen Profilscope entsprechen.                                                                                                                        |
+| `CSP_ENTRA_PORTAL_CLIENT_ID` | Kein Standard; Pflicht live | GUID der Portal-SPA-App; muss dem Profil entsprechen.                                                                                                                                                    |
+
+Beispiel: `templates/customer/.env.slack.example`. Profil und Editor-Schema erlauben Slack; Installation allein aktiviert keine Routen. Vor Nutzung beide Images mit demselben Profil bauen, Runtime setzen und reale Slack-Abnahme durchführen. Eine eigene Datenbank und genau ein API-Replikat verwenden.
