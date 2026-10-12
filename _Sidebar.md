@@ -23,3 +23,5 @@
 - [Slack-Support und Übernahme](slack-support)
 
 - [Telegram-Support und Übernahme](telegram-support)
+
+- [Chat, Spracheingabe und persönlicher Support](chat)
