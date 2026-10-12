@@ -21,3 +21,5 @@
 - [Dokumentation und Wiki](wiki)
 - [Teams-Support und Übernahme](teams-support)
 - [Slack-Support und Übernahme](slack-support)
+
+- [Telegram-Support und Übernahme](telegram-support)
