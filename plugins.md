@@ -54,3 +54,7 @@ Weiter: [Plugin-SDK](plugin-sdk), [Konfiguration](configuration), [API](api).
 ## Telegram-Support
 
 `@kieksme/csp-plugin-telegram` benötigt `chat` und nutzt die gemeinsame Support-UI ohne zusätzliche Browser-Sektion. `chatSupport.mode: "telegram"` wählt diesen Transport; anonyme Besuchersitzungen und Entra sind verfügbar. Ein Thema je Gespräch in einer Forum-Supergruppe, Secret-geschützte Webhooks, dauerhafte Inbox und aktuelle Mitgliedschaftsprüfung. [Einrichtung und Architektur](telegram-support).
+
+## Datadog
+
+`@kieksme/csp-plugin-datadog` zeigt Cases, Monitorstatus, SLOs und On-Call-Schichten. Es hat keine verpflichtenden Plugin-Abhängigkeiten und liefert eigene Wissensquellen sowie synthetische Browser-Daten. [Einrichtung und API](datadog).
