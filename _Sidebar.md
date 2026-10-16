@@ -27,3 +27,5 @@
 - [Chat, Spracheingabe und persönlicher Support](chat)
 
 - [Datadog: Cases, Health und Bereitschaften](datadog)
+
+- [Swetrix analytics](analytics)
