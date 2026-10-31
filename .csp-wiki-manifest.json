@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/kieksme/csp",
-  "tag": "v0.16.0",
+  "tag": "v0.17.0",
   "files": [
     "Home.md",
     "_Footer.md",
@@ -20,6 +20,8 @@
     "infrastructure-thinkport.md",
     "infrastructure.md",
     "installation.md",
+    "mcp-client.md",
+    "mcp.md",
     "operations.md",
     "plugin-sdk.md",
     "plugins.md",

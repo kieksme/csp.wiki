@@ -26,6 +26,8 @@ Das Customer Service Portal bündelt Notfallkontakt, Operations-Team, Schichtpla
 | Instanz betreiben und Pakete veröffentlichen        | [Betrieb und Releases](operations)                   |
 | Änderungen entwickeln und prüfen                    | [Entwicklung und Tests](development)                 |
 | Datenflüsse und öffentliche Informationen verstehen | [Sicherheit und Daten](security)                     |
+| Backend für externe Agents öffnen                   | [MCP](mcp)                                           |
+| Serviceportal mit einem MCP-Client verwenden        | [MCP-Nutzeranleitung](mcp-client)                    |
 | Portal für Browser-Agenten über WebMCP öffnen       | [WebMCP](webmcp)                                     |
 | Störungen eingrenzen                                | [Fehlerbehebung](troubleshooting)                    |
 | Dokumentation pflegen und ins Wiki spiegeln         | [Dokumentation und Wiki](wiki)                       |

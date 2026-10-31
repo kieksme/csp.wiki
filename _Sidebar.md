@@ -17,6 +17,8 @@
 - [Entwicklung und Tests](development)
 - [Sicherheit und Daten](security)
 - [WebMCP](webmcp)
+- [MCP für externe Agents](mcp)
+- [MCP mit einem Client verwenden](mcp-client)
 - [Fehlerbehebung](troubleshooting)
 - [Dokumentation und Wiki](wiki)
 - [Teams-Support und Übernahme](teams-support)
