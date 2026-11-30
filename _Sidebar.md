@@ -28,6 +28,6 @@
 
 - [Chat, Spracheingabe und persönlicher Support](chat)
 
-- [Datadog: Cases, Health und Bereitschaften](datadog)
+- [Datadog: Cases, Health, Bereitschaften und OpenTelemetry APM](datadog)
 
 - [Swetrix analytics](analytics)
