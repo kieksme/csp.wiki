@@ -171,13 +171,17 @@ Statusauskünfte beziehen sich ausschließlich auf einen zum Problem passenden M
 
 `ServerContext.chat` ist optional und wird vom Chat-Plugin als `ChatEngine` mit `stream(messages, signal)` bereitgestellt. Ereignisse: `responder`, `sources`, `delta`, `done`. Der Core initialisiert `requires` vor dem abhängigen Plugin und lehnt zyklische Abhängigkeiten ab. `PublicConfig.chatSupport` wählt die gespeicherte Support-UI; `ChatResponder` beschreibt weiter nur KI-Absender. Menschliche Absender werden durch Support-Nachrichten getrennt gekennzeichnet. Siehe [Teams-Support](teams-support).
 
+### MCP-Server und MCP Apps
+
+`@kieksme/csp-sdk` exportiert `mcpServersSchema` (Zod-Schema der Profilangabe `chat.mcpServers`, von Core und Chat-Plugin gemeinsam genutzt) und für den Build `MCP_SANDBOX_FILE`, `MCP_SANDBOX_CSP`, `MCP_SANDBOX_HEADER_CSP` sowie `mcpSandboxHtml()`. Hosts mit eigenen Antwort-Headern setzen für `/mcp-sandbox.html` den Wert `MCP_SANDBOX_HEADER_CSP` ([Hosting-Anforderungen](chat-mcp-apps#anforderungen-an-hosting-und-csp)). Die `ChatEngine` des Support-Plugins bleibt bei den vier Ereignissen; `tool` und `ui` sendet nur die KI-Chat-Route.
+
 ### Chat-Verlauf, Diktieren und Übergabe
 
 KI- und Support-Chat verwenden denselben Tastatur- und Scrollvertrag. Das Eingabefeld bleibt außerhalb des begrenzten Verlaufs; beim Lesen älterer Nachrichten folgt der Verlauf nicht ungefragt neuen Antworten. OpenAI-Spracheingabe ergänzt einen bearbeitbaren Entwurf. Support-Transport und SIGNL4 können über die optionalen serverseitigen `ServerContext.authenticateChat` und `ServerContext.onDuty` die vorhandene Authentifizierung sowie ausschließlich echte, frische Dienstidentitäten bereitstellen. `onDuty` liefert Dienstplan-IDs, keine Plattform-Accounts oder öffentliche Tokens. [Chat-Vertrag und API](chat).
 
 ## Angemeldetes Konto im Portal-Header
 
-Ein Plugin, das Benutzer anmeldet, veröffentlicht das Konto mit `publishAccount({ name, photoUrl?, logout? })` aus `@kieksme/csp-sdk/browser` (`null` entfernt es). Der Portal-Header zeigt daraufhin ein kreisrundes Avatar (Foto oder Initialen) mit Menü; „Abmelden“ erscheint nur, wenn `logout` gesetzt ist. `useAccount()` liest das aktuelle Konto. `photoUrl` sollte eine Blob- oder same-origin-URL sein; ein Ladefehler fällt auf Initialen zurück. Das Chat-Plugin nutzt dies für `auth: "msal"` und `"session"` ([Details](teams-support#konto-avatar-und-abmelden-im-header)).
+Ein Plugin, das Benutzer anmeldet, veröffentlicht das Konto mit `publishAccount({ name, photoUrl?, logout? })` aus `@kieksme/csp-sdk/browser` (`null` entfernt es). Der Portal-Header zeigt daraufhin ein kreisrundes Avatar (Foto oder Initialen) mit Menü. Es enthält den Hell/Dunkel-Schalter (der Header-Schalter entfällt dann) und, nur wenn `logout` gesetzt ist, „Abmelden“ als Icon-Button daneben. `useAccount()` liest das aktuelle Konto. `photoUrl` sollte eine Blob- oder same-origin-URL sein; ein Ladefehler fällt auf Initialen zurück. Das Chat-Plugin nutzt dies für `auth: "msal"` und `"session"` ([Details](teams-support#konto-avatar-und-abmelden-im-header)).
 
 ## Gemeinsamer Bereitschafts-Header und statische Plugin-Demos
 

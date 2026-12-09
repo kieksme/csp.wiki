@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/kieksme/csp",
-  "tag": "v1.0.0",
+  "tag": "v1.1.0",
   "files": [
     "Home.md",
     "_Footer.md",
@@ -9,6 +9,7 @@
     "analytics.md",
     "api.md",
     "architecture.md",
+    "chat-mcp-apps.md",
     "chat.md",
     "configuration.md",
     "content.md",
