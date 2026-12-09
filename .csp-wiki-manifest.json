@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/kieksme/csp",
-  "tag": "v0.19.0",
+  "tag": "v0.20.0",
   "files": [
     "Home.md",
     "_Footer.md",
@@ -15,6 +15,7 @@
     "datadog.md",
     "deployment.md",
     "development.md",
+    "i18n.md",
     "infrastructure-coolify.md",
     "infrastructure-operations.md",
     "infrastructure-thinkport.md",
@@ -27,6 +28,7 @@
     "plugins.md",
     "security.md",
     "slack-support.md",
+    "tailscale.md",
     "teams-support.md",
     "telegram-support.md",
     "troubleshooting.md",

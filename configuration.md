@@ -10,30 +10,31 @@ Neue Kundeninstanzen werden über `portal.config.json` konfiguriert. Kopiere zus
 
 Das Profil verwendet Schema-Version 1. Die folgenden Felder bilden die vollständige Profilstruktur ab; unbekannte Felder werden abgelehnt. Pflichtfelder sind `schemaVersion`, `id`, `branding.name`, `contact.phone`, `contentFile` und `plugins`. Optionale Werte verwenden die Core-Defaults.
 
-| Feld                   | Bedeutung / Standard                                                                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion`        | Muss `1` sein.                                                                                                                                                  |
-| `id`                   | Instanzkennung; Kleinbuchstaben, Zahlen und Bindestriche, erstes Zeichen Buchstabe oder Zahl.                                                                   |
-| `branding.name`        | Portal-/Kundenname.                                                                                                                                             |
-| `branding.tagline`     | Hauptüberschrift; Standard `Wir sind für Sie da.`                                                                                                               |
-| `branding.description` | Beschreibung; Standard `Ihr direkter Kontakt zum Operations-Team.`                                                                                              |
-| `branding.logoFile`    | Lokale Logodatei relativ zum Profilverzeichnis; wird als Webasset ausgeliefert.                                                                                 |
-| `branding.iconFile`    | Lokale Bilddatei für generierte PWA-Icons; sonst neutrales Symbol.                                                                                              |
-| `theme.mode`           | Anfangsauswahl `light`, `dark` oder `system`; Standard `system`.                                                                                                |
-| `theme.tokens`         | Designwerte; vollständige Liste unten.                                                                                                                          |
-| `theme.darkTokens`     | Designwerte für den Dunkelmodus; überschreiben nur angegebene Werte aus `tokens`.                                                                               |
-| `contact.phone`        | Hotline; 3–40 Zeichen aus Zahlen, Leerzeichen, Klammern und Bindestrichen, optional führendes `+`.                                                              |
-| `contact.label`        | Hotline-Beschriftung; Standard `Operations-Hotline`.                                                                                                            |
-| `public.apiUrl`        | Öffentliche API-Adresse, optional mit Proxy-Präfix, ohne `/api/v1`; Standard `http://localhost:3001`.                                                           |
-| `public.basePath`      | `/` oder etwa `/kundenportal/`; führender und abschließender Slash, Pfadsegmente aus Buchstaben, Zahlen, `_` und `-`.                                           |
-| `public.domain`        | Öffentliche Origin für den Canonical-Link; richtet keine Domain oder DNS-Einträge ein.                                                                          |
-| `public.pollMs`        | Ganzzahliges Browser-Polling in Millisekunden, mindestens `1000`; Standard `60000`.                                                                             |
-| `public.demo`          | `true` aktiviert gekennzeichnete synthetische Provider-Daten; Standard `false`.                                                                                 |
-| `public.staticDemo`    | `true` aktiviert browserseitige synthetische Daten ohne API-Anbindung; erfordert `public.demo: true` beziehungsweise den wirksamen Override `CSP_DEMO=true`.    |
-| `public.webmcp`        | `false` schaltet die WebMCP-Tools für Browser-Agenten ab; Standard `true` (an). Wirkt beim Build im Frontend, Override `CSP_WEBMCP`; siehe [WebMCP](webmcp). |
-| `contentFile`          | JSON-Datei für Prozesse, Ticketlinks/-vorlagen und FAQ.                                                                                                         |
-| `avatarsFile`          | Optionale JSON-Datei mit eigenen Mitarbeiterbildern; Format unten.                                                                                              |
-| `plugins`              | Liste installierter Plugin-Paketnamen ohne Duplikate; leere Liste möglich.                                                                                      |
+| Feld                   | Bedeutung / Standard                                                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion`        | Muss `1` sein.                                                                                                                                                                                          |
+| `id`                   | Instanzkennung; Kleinbuchstaben, Zahlen und Bindestriche, erstes Zeichen Buchstabe oder Zahl.                                                                                                           |
+| `branding.name`        | Portal-/Kundenname.                                                                                                                                                                                     |
+| `locale`               | Sprache und Anrede der Instanz: `de-Sie` (Standard), `de-Du` oder `en`. Gilt pro Build für alle Module, es gibt keinen Umschalter im Browser. Override `CSP_LOCALE`; siehe [Mehrsprachigkeit](i18n). |
+| `branding.tagline`     | Optionaler Override der Hauptüberschrift; ohne Angabe kommt der übersetzte Standard (`{brand}` = `branding.name`).                                                                                      |
+| `branding.description` | Optionaler Override der Beschreibung; ohne Angabe kommt der übersetzte Standard.                                                                                                                        |
+| `branding.logoFile`    | Lokale Logodatei relativ zum Profilverzeichnis; wird als Webasset ausgeliefert.                                                                                                                         |
+| `branding.iconFile`    | Lokale Bilddatei für generierte PWA-Icons; sonst neutrales Symbol.                                                                                                                                      |
+| `theme.mode`           | Anfangsauswahl `light`, `dark` oder `system`; Standard `system`.                                                                                                                                        |
+| `theme.tokens`         | Designwerte; vollständige Liste unten.                                                                                                                                                                  |
+| `theme.darkTokens`     | Designwerte für den Dunkelmodus; überschreiben nur angegebene Werte aus `tokens`.                                                                                                                       |
+| `contact.phone`        | Hotline; 3–40 Zeichen aus Zahlen, Leerzeichen, Klammern und Bindestrichen, optional führendes `+`.                                                                                                      |
+| `contact.label`        | Optionaler Override der Hotline-Beschriftung; ohne Angabe kommt der übersetzte Standard (`{brand} Support-Hotline`).                                                                                    |
+| `public.apiUrl`        | Öffentliche API-Adresse, optional mit Proxy-Präfix, ohne `/api/v1`; Standard `http://localhost:3001`.                                                                                                   |
+| `public.basePath`      | `/` oder etwa `/kundenportal/`; führender und abschließender Slash, Pfadsegmente aus Buchstaben, Zahlen, `_` und `-`.                                                                                   |
+| `public.domain`        | Öffentliche Origin für den Canonical-Link; richtet keine Domain oder DNS-Einträge ein.                                                                                                                  |
+| `public.pollMs`        | Ganzzahliges Browser-Polling in Millisekunden, mindestens `1000`; Standard `60000`.                                                                                                                     |
+| `public.demo`          | `true` aktiviert gekennzeichnete synthetische Provider-Daten; Standard `false`.                                                                                                                         |
+| `public.staticDemo`    | `true` aktiviert browserseitige synthetische Daten ohne API-Anbindung; erfordert `public.demo: true` beziehungsweise den wirksamen Override `CSP_DEMO=true`.                                            |
+| `public.webmcp`        | `false` schaltet die WebMCP-Tools für Browser-Agenten ab; Standard `true` (an). Wirkt beim Build im Frontend, Override `CSP_WEBMCP`; siehe [WebMCP](webmcp).                                         |
+| `contentFile`          | JSON-Datei für Prozesse, Ticketlinks/-vorlagen und FAQ.                                                                                                                                                 |
+| `avatarsFile`          | Optionale JSON-Datei mit eigenen Mitarbeiterbildern; Format unten.                                                                                                                                      |
+| `plugins`              | Liste installierter Plugin-Paketnamen ohne Duplikate; leere Liste möglich.                                                                                                                              |
 
 Beispiel für eine Kundeninstanz mit Kontakt und Inhalten, ohne Provider-Anbindung:
 
@@ -190,6 +191,8 @@ Quellen: [SIGNL4 OpenAPI](https://connect.signl4.com/api/docs/v3/swagger.json), 
 | Ollama       | `CSP_CHAT_OLLAMA_URL`, Standard `http://localhost:11434`                                                                      |
 
 OpenAI und Azure verwenden Responses mit SSE und `store: false`. Ollama verwendet natives `/api/chat` mit NDJSON. Der Portal-Service übersetzt beide in `responder`, `sources`, `delta`, `done` und `error` SSE-Ereignisse. `responder` kennzeichnet die aktuelle Bereitschaftsperson beziehungsweise das Service-Team pro Antwort; Details stehen im [API-Vertrag](api#absender-und-links-im-chat). Provider-Endpunkte müssen vom API-Container erreichbar sein; `localhost` im Container bezeichnet den Container selbst.
+
+`CSP_CHAT_PROXY_URL` ist eine optionale, ausschließlich serverseitige **Runtime**-Variable ohne Standardwert. Sie aktiviert für Chat-Provider und OpenAI-Transkription einen eigenen HTTP-CONNECT-Dispatcher. Zulässig ist nur ein `http://`-Origin mit Host und optionalem Port, ohne Zugangsdaten, Pfad, Query oder Fragment (beispielsweise `http://127.0.0.1:1055`). Ohne Angabe bleibt der direkte Transport erhalten. Keine direkte Ausweichverbindung bei Proxyfehlern; die bestehenden Antwortzeitlimits und Abbrüche gelten einschließlich Proxy/Streaming. Die Demo validiert die Option, nutzt aber keine Verbindung. Nicht im Kundenprofil, Browser oder `VITE_*` setzen. Andere Plugins werden nicht umgeleitet. [Tailscale, Isolation und Deploymentbeispiele](tailscale).
 
 | Variable                 | Standard | Zulässiger Bereich / Bedeutung         |
 | ------------------------ | -------- | -------------------------------------- |

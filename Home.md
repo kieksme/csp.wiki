@@ -22,6 +22,7 @@ Das Customer Service Portal bündelt Notfallkontakt, Operations-Team, Schichtpla
 | Plugins auswählen und verwalten                     | [Plugins und CLI](plugins)                           |
 | Eigenes Plugin entwickeln                           | [Plugin-SDK](plugin-sdk)                             |
 | Prozesse, Ticketvorlagen und FAQ pflegen            | [Inhalte](content)                                   |
+| Sprache und Anrede (Sie/Du/Englisch) festlegen      | [Mehrsprachigkeit](i18n)                             |
 | API integrieren und Chat-Streaming verstehen        | [API-Referenz](api)                                  |
 | Instanz betreiben und Pakete veröffentlichen        | [Betrieb und Releases](operations)                   |
 | Änderungen entwickeln und prüfen                    | [Entwicklung und Tests](development)                 |
@@ -49,3 +50,5 @@ Quellcode: [kieksme/csp](https://github.com/kieksme/csp). Lizenz: [MIT](https://
 - [Datadog: Cases, Health, Bereitschaften und OpenTelemetry APM](datadog)
 
 - [Swetrix analytics](analytics)
+
+- [Private KI-Provider über Tailscale](tailscale)

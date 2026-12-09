@@ -11,6 +11,7 @@
 - [Deployment](deployment)
 - [Plugins und CLI](plugins)
 - [Inhalte](content)
+- [Mehrsprachigkeit](i18n)
 - [API-Referenz](api)
 - [Betrieb und Releases](operations)
 - [Plugin-SDK](plugin-sdk)
@@ -31,3 +32,5 @@
 - [Datadog: Cases, Health, Bereitschaften und OpenTelemetry APM](datadog)
 
 - [Swetrix analytics](analytics)
+
+- [Private KI-Provider über Tailscale](tailscale)

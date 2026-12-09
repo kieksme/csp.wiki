@@ -30,6 +30,12 @@ Für neue oder geänderte Konfigurationsoptionen in [Konfiguration](configuratio
 
 `docs/` ist die Quelle für das GitHub-Wiki. Verwaltete Wiki-Seiten nicht direkt bearbeiten; sie werden aus dem Release-Tag veröffentlicht. Im PR die geänderten Dokumentationsdateien nennen und die Dokumentationsprüfung bestätigen. `pnpm test:docs` sowie die Formatierungsprüfung müssen erfolgreich sein. Die Linkprüfung ersetzt nicht den inhaltlichen Abgleich mit dem implementierten Verhalten.
 
+## Software Factory
+
+Issues mit dem Label `factory` baut die Software Factory über Intake → Spec → Build → Gate → Review → Approve zu je einem Pull Request. Die Mechanik (Orchestrator-Skill, Agenten, Skripte, Dashboard) liegt zentral im Plugin [`kieksme/csp-factory`](https://github.com/kieksme/csp-factory) und ist in `.claude/settings.json` auf eine Version gepinnt. In diesem Repo bleiben `factory/checks.sh`, `factory/config.json` (nur Abweichungen von den Plugin-Defaults) und die Rollenregeln in `AGENTS.md`. Laufzeitdaten stehen in `factory/jobs/` und sind nicht versioniert.
+
+`factory/checks.sh` führt `pnpm install --frozen-lockfile` und `pnpm check` aus und ist das Gate jedes Jobs; Jobs dürfen `factory/checks.sh`, `factory/config.json`, `.claude/*` und `.github/workflows/*` nicht ändern. Das Dashboard startet `/csp-factory:dashboard` in einer Claude-Code-Session in diesem Repo (erster freier Port ab 8787, nur 127.0.0.1). Jeder Job arbeitet in einem eigenen Worktree unter `.worktrees/<job-id>`; Werkzeuge, die `.gitignore` nicht auswerten, müssen dieses Verzeichnis ausnehmen.
+
 ## CI
 
 `.github/workflows/ci.yml` läuft bei Pull Requests und Pushes auf `main`. Der Prüfjob führt `pnpm check`, den Paket-Smoke-Test und Browsertests aus und lädt Browser-Belege als Artefakt hoch. Ein separater Job baut das API-Image und prüft `/health` im Demo-Modus.
