@@ -1,11 +1,12 @@
 {
   "repository": "https://github.com/kieksme/csp",
-  "tag": "v1.1.0",
+  "tag": "v1.2.0",
   "files": [
     "Home.md",
     "_Footer.md",
     "_Header.md",
     "_Sidebar.md",
+    "admin.md",
     "analytics.md",
     "api.md",
     "architecture.md",

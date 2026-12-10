@@ -8,16 +8,19 @@ Die API gehört jeweils zu einer Kundeninstanz. Der Browser ergänzt an `CSP_API
 
 ## Routen
 
-| Methode | Pfad                      | Verantwortlich | Antwort                                                                                        |
-| ------- | ------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-| GET     | `/health`                 | Core           | `{ "status": "ok", "plugins": ["contact", "content", "chat"] }` entsprechend der Registrierung |
-| GET     | `/api/v1/team`            | SIGNL4         | `LiveData<Person[]>`                                                                           |
-| GET     | `/api/v1/schedule`        | SIGNL4         | `LiveData<Schedule>`                                                                           |
-| GET     | `/api/v1/alerts`          | SIGNL4         | `LiveData<Alert[]>`                                                                            |
-| GET     | `/api/v1/status`          | Kuma           | `LiveData<Status>`                                                                             |
-| GET     | `/api/v1/team/:id/avatar` | SIGNL4         | Bild, nur für IDs des konfigurierten Teams                                                     |
-| GET     | `/api/v1/team/:id/vcard`  | SIGNL4         | vCard 3.0 als `contact.vcf`                                                                    |
-| POST    | `/api/v1/chat`            | Chat           | Server-Sent Events                                                                             |
+| Methode | Pfad                        | Verantwortlich | Antwort                                                                                        |
+| ------- | --------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| GET     | `/health`                   | Core           | `{ "status": "ok", "plugins": ["contact", "content", "chat"] }` entsprechend der Registrierung |
+| GET     | `/api/v1/team`              | SIGNL4         | `LiveData<Person[]>`                                                                           |
+| GET     | `/api/v1/schedule`          | SIGNL4         | `LiveData<Schedule>`                                                                           |
+| GET     | `/api/v1/alerts`            | SIGNL4         | `LiveData<Alert[]>`                                                                            |
+| GET     | `/api/v1/status`            | Kuma           | `LiveData<Status>`                                                                             |
+| GET     | `/api/v1/team/:id/avatar`   | SIGNL4         | Bild, nur für IDs des konfigurierten Teams                                                     |
+| GET     | `/api/v1/team/:id/vcard`    | SIGNL4         | vCard 3.0 als `contact.vcf`                                                                    |
+| POST    | `/api/v1/chat`              | Chat           | Server-Sent Events                                                                             |
+| GET     | `/admin/api/v1/me`          | Admin          | `{ id, name, provider, oid?, demo? }`; Bearer-Token erforderlich                               |
+| GET     | `/admin/client-config.json` | Admin          | `{ mode, locale, name, issuer?, clientId?, scope? }` für die Admin-SPA; ohne Authentifizierung |
+| GET     | `/admin`, `/admin/*`        | Admin          | Admin-SPA (`index.html`, SPA-Fallback und statische Dateien); ohne Authentifizierung           |
 
 Kontakt und statische Inhalte werden über öffentliche Konfiguration/HTML bereitgestellt und als Wissensquellen registriert; sie haben keine eigene JSON-Route. `/health` testet keine Provider-Verbindung.
 
@@ -84,6 +87,12 @@ Fehler: 403 (Token fehlt, ungültig, abgelaufen oder Body ungültig), 429 (Limit
 Core setzt `Cache-Control: no-store` und `X-Content-Type-Options: nosniff`. CORS erlaubt die in `CSP_ALLOWED_ORIGINS` aufgeführten Origins, GET/POST und keine Credentials. Die Standardrouten benötigen keine Benutzeranmeldung; gespeicherte Teams-/Slack-Gespräche verlangen verifizierte Entra-API-Tokens. WebMCP-Tools im Browser verwenden dieselben GET-Routen und `POST /api/v1/chat`; sie fügen keine Routen hinzu ([WebMCP](webmcp)). Nicht-Browser-Clients sind durch CORS nicht von öffentlichen Daten ausgeschlossen.
 
 Weiter: [Konfiguration](configuration), [Sicherheit und Daten](security), [Betrieb](operations).
+
+### Admin-API
+
+Das Plugin `admin` liefert außerdem die Admin-Oberfläche: `GET /admin/client-config.json` (unauthentifiziert; Felder `mode` `demo` oder `oidc`, `locale`, `name`, im OIDC-Modus `issuer`, `clientId`, `scope`; derselbe Rate-Limit-Zähler wie `/admin/api`, 429 mit `Retry-After`) und die SPA unter `/admin` mit Fallback auf `index.html` für Pfade ohne Dateiendung. Sie trägt eine eigene strikte CSP (`script-src 'self'`, `connect-src` nur `'self'` und der Issuer). `/admin/api/` wird nie vom Fallback beantwortet. Details: [Admin-Plugin](admin#oberfläche).
+
+Mit dem Plugin `admin` ist jeder Pfad unter `/admin/api/` durch `Authorization: Bearer <OIDC-Access-Token>` geschützt, auch unbekannte Pfade. Statuscodes: 401 (Header fehlt oder Token ungültig, mit `WWW-Authenticate: Bearer` und stets derselben allgemeinen Meldung), 403 (gültiger Benutzer ohne Rolle oder Eintrag in der Erlaubnisliste), 429 (Limit je Client-IP, mit `Retry-After`), 503 (Identitätsanbieter nicht erreichbar). Antworten unter `/admin` tragen `X-Frame-Options: DENY`, eine restriktive `Content-Security-Policy`, `X-Robots-Tag`, `Cache-Control: no-store` und `Referrer-Policy: no-referrer`. Details: [Admin-Plugin](admin).
 
 ### Absender und Links im Chat
 

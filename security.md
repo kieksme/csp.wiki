@@ -34,6 +34,52 @@ Mit WebMCP rufen Agenten im Browser Tools des Portals auf ([WebMCP](webmcp)). Di
 
 Standardmäßig ist WebMCP an. Teamnamen, E-Mail-Adressen und Telefonnummern sind ohnehin öffentlich, werden dadurch aber für beliebige Agenten im Browser maschinenlesbar. `public.webmcp: false` beziehungsweise `CSP_WEBMCP=false` schaltet die Registrierung ab. Texte aus Alerts, Inhalten und Chat-Antworten stammen aus externen Quellen und sind für den Agenten Daten, keine Anweisungen; entsprechende Ergebnisse tragen ein `notice`. Veraltete Daten werden nie als bestätigt ausgegeben. Es gibt keine Tools, die Tickets anlegen, Alerts bestätigen oder Schichten ändern. Die Schnittstelle ist ein Browser-Vorschauangebot; ohne sie bleibt das Portal unverändert nutzbar.
 
+## Admin-API
+
+Das optionale Plugin `admin` schützt `/admin/api/v1` mit OIDC (Entra, Keycloak oder ein generischer Anbieter). Es gibt keine lokalen Passwörter und keine Sitzungs-Cookies; Tokens werden ausschließlich im Header `Authorization: Bearer` erwartet und serverseitig mit `jose` geprüft (Algorithmus-Erlaubnisliste, Issuer, Audience, Pflicht-Claims, bei Entra Tenant und Scope). Die Berechtigung folgt einer Rolle oder einer Erlaubnisliste stabiler Benutzer-IDs.
+
+- **Fail closed:** Ohne Identitätsanbieter oder ohne Berechtigungsregel bricht der Start des API-Hosts ab. Unbekannte Pfade und Routen, die andere Plugins unter `/admin/api/` anlegen, sind ebenfalls geschützt. Ist der Anbieter nicht erreichbar, antwortet die API mit 503 statt Zugriff zu gewähren.
+- **Demo-Modus:** Mit `CSP_DEMO=true` und ohne `CSP_ADMIN_OIDC_*` gilt das öffentlich bekannte Token `csp-demo-admin`. `CSP_DEMO` darf nie in Produktion gesetzt sein.
+- **Ratenbegrenzung:** je Client-IP und je Prozess im Speicher (Standard 120 pro Minute). Bei mehreren API-Replikas zusätzlich am Gateway limitieren; ohne `CSP_TRUST_PROXY=true` teilen sich Clients hinter einem Proxy einen Zähler.
+- **Protokollierung:** Tokens und der `Authorization`-Header werden nie protokolliert; Fehler beim Anbieter erscheinen ohne Token-Inhalt als Warnung.
+- **Header:** Antworten unter `/admin` sind nicht einbettbar, nicht cachebar und von Suchmaschinen ausgeschlossen.
+- **Admin-Oberfläche:** Die SPA unter `/admin` trägt eine eigene strikte CSP (`default-src 'none'`, `script-src 'self'`, `style-src 'self'`, `connect-src` nur `'self'` und die Issuer-Origin, kein `unsafe-inline`, kein `unsafe-eval`, keine externen Hosts). Sie enthält kein Passwortformular; die Anmeldung läuft per Authorization Code Flow mit PKCE beim Identitätsanbieter. Tokens und Anmeldezustand liegen in `sessionStorage` (tab-gebunden, nie `localStorage`); das erhält die Sitzung über ein Neuladen, macht die Tokens aber per XSS lesbar, was die strikte CSP abmildert. Das Demo-Token liegt nur im Arbeitsspeicher. Die Erneuerung läuft über das Refresh-Token (kein iframe). Die SPA bietet ohne gültige Konfiguration keinen Login an. `GET /admin/client-config.json` enthält keine Geheimnisse und keine Berechtigungsregeln. Der Service Worker des öffentlichen Portals fasst `BASE + 'admin'` und `BASE + 'admin/…'` nicht an (kein Cache, kein Offline-Fallback), damit ein Portal auf `basePath: '/'` am selben Origin die Admin-Seiten nicht cacht.
+- **Demo-Hinweis:** Im Demo-Modus zeigt die SPA einen dauerhaft sichtbaren Demo-Hinweis; der Demo-Login gehört nie in Produktion.
+- **Datenbank (`CSP_ADMIN_DATABASE_URL`):** Die URL wird nur als Runtime-Secret gesetzt (Hosting-Secret-Verwaltung) und erscheint nie in Logs, Fehlermeldungen, `publicConfig` oder im Browser-Bundle. Startfehler sind generisch und tragen weder URL noch Host noch Passwort; `db.health()` liefert nur `ok`. Die Datenbank ist getrennt vom Support-Speicher (`CSP_CHAT_DATABASE_URL`) mit eigenem Benutzer. Im Demo-Modus wird die URL ignoriert.
+- **Verschlüsselung:** TLS zur Datenbank über die URL erzwingen, zum Beispiel `?sslmode=verify-full` (Zertifikat und Host prüfen), und den Datenbankport nur aus dem Netz des API-Hosts erreichbar machen.
+- **Least Privilege:** Eigener Benutzer ohne Superuser-, `CREATEDB`- und `CREATEROLE`-Rechte, mit einem eigenen Schema und ohne Rechte auf andere Schemas. Der Code legt Schema und Benutzer nicht an; das erledigt ein Administrator vorab (Beispiel mit synthetischen Namen):
+
+```sql
+-- Als Datenbank-Administrator, einmalig. Platzhalter-Passwort ersetzen.
+CREATE ROLE csp_admin LOGIN PASSWORD 'change-me-placeholder' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE SCHEMA csp_admin AUTHORIZATION csp_admin;
+-- Die Versionstabelle csp_admin_migrations und alle Modul-Tabellen landen im ersten Schema des search_path.
+ALTER ROLE csp_admin SET search_path = csp_admin;
+-- Kein Zugriff auf andere Schemas, insbesondere nicht auf den Support-Speicher.
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON DATABASE portal FROM PUBLIC;
+GRANT CONNECT ON DATABASE portal TO csp_admin;
+```
+
+```sh
+# Runtime-Secret, nie einchecken oder protokollieren (synthetisches Beispiel).
+CSP_ADMIN_DATABASE_URL=postgres://csp_admin:change-me-placeholder@db.example.invalid:5432/portal?sslmode=verify-full
+```
+
+### Echtzeit (`/admin/ws`)
+
+Das optionale Plugin `admin-realtime` stellt den WebSocket `/admin/ws` bereit ([Echtzeit-Updates](admin#echtzeit-updates-adminws)). Es gibt keinen anonymen Zugriff und kein Fail-open:
+
+- **Origin-Prüfung:** Vor dem Upgrade wird `Origin` exakt gegen den eigenen Origin und `CSP_ADMIN_WS_ALLOWED_ORIGINS` geprüft. Fehlt der Header oder passt er nicht, folgt HTTP 403 ohne Begründung.
+- **Token nur in der ersten Nachricht:** nie in der URL, nie in `Sec-WebSocket-Protocol`, nie in Logs. Geprüft wird mit derselben Logik wie die REST-API (OIDC, Erlaubnisliste oder Rolle). Ein Token in der URL wird ignoriert.
+- **Keine Begründung bei Ablehnung:** Der Server schließt nur mit Close-Code und leerem Reason; ein unerreichbarer Identitätsanbieter ergibt 4503, nie einen Zugriff.
+- **Themen:** Standard ist Verweigern; nicht registrierte Themen und fehlgeschlagene Berechtigungsprüfungen sind nicht unterscheidbar (`forbidden`).
+- **Grenzen:** Nachrichtengröße, Anzahl der Verbindungen (gesamt und je Identität), Abonnements je Verbindung, Sendepuffer (Backpressure), Auth- und Leerlauf-Timeout und Heartbeat sind begrenzt und konfigurierbar; ungültige Konfiguration bricht den Start ab.
+- **Berechtigung bis zum Token-Ablauf:** Sie wird beim Verbindungsaufbau und je Thema beim Abonnieren entschieden und nicht neu bewertet; die Verbindung endet spätestens zum Ablauf des Tokens (Close 4001). Eine entzogene Rolle wirkt erst bei der nächsten Verbindung.
+- **Protokollierung:** Tokens und Ereignis-Nutzlasten erscheinen nie in Logs; verworfene Ereignisse werden nur mit Thema und Grund gemeldet.
+
+Konfiguration, Anbieter-Einrichtung, Datenbank und Modulvertrag: [Admin-Plugin](admin).
+
 ## Speicherung und Betriebsgrenzen
 
 Live-Caches und Chat-Limits liegen im Speicher des API-Prozesses. Ohne Support-Plugin speichert das Portal Gesprächsverläufe weder in einer Datenbank noch im Browser-Storage. Das Frontend hält den aktuellen Verlauf im Arbeitsspeicher und speichert lediglich die Designpräferenz unter `csp-theme`. Statische PWA-Inhalte/Assets werden gecacht; API-/Chat-Antworten nicht.

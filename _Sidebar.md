@@ -15,6 +15,7 @@
 - [API-Referenz](api)
 - [Betrieb und Releases](operations)
 - [Plugin-SDK](plugin-sdk)
+- [Admin-Plugin](admin)
 - [Entwicklung und Tests](development)
 - [Sicherheit und Daten](security)
 - [WebMCP](webmcp)

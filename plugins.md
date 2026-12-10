@@ -6,17 +6,19 @@
 
 ## Mitgelieferte Plugins
 
-| Paket                         | ID        | Funktionen                                                 | Produktionskonfiguration                    |
-| ----------------------------- | --------- | ---------------------------------------------------------- | ------------------------------------------- |
-| `@kieksme/csp-plugin-contact` | `contact` | Notfall-Hotline und Kontakt-Wissensquelle                  | `CSP_CONTACT_PHONE`                         |
-| `@kieksme/csp-plugin-signl4`  | `signl4`  | Teamprofile, Bilder, vCards, Schichten und Alerts          | API-Key und Team-ID                         |
-| `@kieksme/csp-plugin-kuma`    | `kuma`    | Monitorstatus und Vorfall der veröffentlichten Statusseite | URL und Statusseiten-Slug                   |
-| `@kieksme/csp-plugin-content` | `content` | Prozesse, Ticketlinks/-vorlagen, FAQ und Chat-Quellen      | `CSP_CONTENT_PATH`                          |
-| `@kieksme/csp-plugin-chat`    | `chat`    | Gestreamte Antworten aus statischen und Live-Quellen       | Provider, Modell und gegebenenfalls API-Key |
+| Paket                                | ID               | Funktionen                                                                | Produktionskonfiguration                    |
+| ------------------------------------ | ---------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| `@kieksme/csp-plugin-contact`        | `contact`        | Notfall-Hotline und Kontakt-Wissensquelle                                 | `CSP_CONTACT_PHONE`                         |
+| `@kieksme/csp-plugin-signl4`         | `signl4`         | Teamprofile, Bilder, vCards, Schichten und Alerts                         | API-Key und Team-ID                         |
+| `@kieksme/csp-plugin-kuma`           | `kuma`           | Monitorstatus und Vorfall der veröffentlichten Statusseite                | URL und Statusseiten-Slug                   |
+| `@kieksme/csp-plugin-content`        | `content`        | Prozesse, Ticketlinks/-vorlagen, FAQ und Chat-Quellen                     | `CSP_CONTENT_PATH`                          |
+| `@kieksme/csp-plugin-chat`           | `chat`           | Gestreamte Antworten aus statischen und Live-Quellen                      | Provider, Modell und gegebenenfalls API-Key |
+| `@kieksme/csp-plugin-admin`          | `admin`          | Geschützte Admin-API unter `/admin/api/v1` mit OIDC-Anmeldung             | `CSP_ADMIN_OIDC_*`, Berechtigungsregel      |
+| `@kieksme/csp-plugin-admin-realtime` | `admin-realtime` | WebSocket-Hub für Live-Updates unter `/admin/ws` (optional, nach `admin`) | optional `CSP_ADMIN_WS_*`                   |
 
 Die Plugins `contact`, `signl4`, `kuma`, `content`, `chat` und `datadog` stellen zusätzlich WebMCP-Tools für Browser-Agenten bereit: `signl4_*` (Dienst, Schichtplan, Team, vCard, Alerts), `kuma_get_status`, `contact_get_hotline`, `content_*` (FAQ, Prozesse, Ticketvorlagen), `datadog_*` (Bereitschaft, Monitore, SLOs, Cases) und `chat_ask`; die Teams-, Slack- und Telegram-Plugins sowie `swetrix` stellen keine Tools bereit. Die Liste mit Parametern steht unter [WebMCP](webmcp). Mit dem Hinzufügen oder Entfernen eines Plugins ändern sich die Tools automatisch; `public.webmcp: false` schaltet sie ab.
 
-`apps/demo` registriert alle fünf Plugins. `apps/northstar` und `templates/customer` registrieren Kontakt, Inhalte und Chat. Teams, Slack und Telegram benötigen `chat`; die übrigen mitgelieferten Plugins haben keine verpflichtenden Plugin-Abhängigkeiten; der Chat verwendet die Wissensquellen der tatsächlich installierten Plugins.
+`apps/demo` registriert alle Plugins einschließlich `admin` (Admin-Oberfläche unter `/admin`, nur im Demo-Modus mit `CSP_DEMO=true`). `apps/northstar` und `templates/customer` registrieren Kontakt, Inhalte und Chat. Teams, Slack und Telegram benötigen `chat`; die übrigen mitgelieferten Plugins, auch `admin`, haben keine verpflichtenden Plugin-Abhängigkeiten; der Chat verwendet die Wissensquellen der tatsächlich installierten Plugins.
 
 ## CLI verwenden
 
@@ -35,7 +37,7 @@ Im Terminal gibt `plugin` eine farbige, formatierte Liste aus; ohne Terminal (Pi
 
 Die CLI führt `pnpm add --save-exact` beziehungsweise `pnpm remove` aus, überprüft Plugin-Metadaten und erzeugt `portal.plugins.json`, `portal.browser.ts` und `portal.server.ts`. Paketdatei, Lockfile und Registrierungen bleiben synchron. Fehlgeschlagene Änderungen stellen gesicherte Dateien wieder her und versuchen, den vorherigen Dependency-Baum zu installieren.
 
-Vor dem Hinzufügen muss das Paket `cspPlugin`-Metadaten und Browser-/Server-Exporte bereitstellen. IDs, SDK-Kompatibilität und `requires` werden geprüft. Entfernen wird abgelehnt, wenn ein verbleibendes Plugin von der entfernten ID abhängt.
+Vor dem Hinzufügen muss das Paket `cspPlugin`-Metadaten und Browser-/Server-Exporte bereitstellen. IDs, SDK-Kompatibilität, `requires` und `optionalRequires` werden geprüft; ein optionales Feld `cspPlugin.admin` muss `"./admin"` lauten und im Paket exportiert sein. Entfernen wird abgelehnt, wenn ein verbleibendes Plugin von der entfernten ID abhängt.
 
 ## Nach einer Plugin-Änderung
 
@@ -44,6 +46,12 @@ Provider-Variablen am API-Host ergänzen oder entfernen, Frontend und API neu ba
 Plugin-Mutationen sind in einem übergeordneten pnpm-Workspace nicht erlaubt. Eine `pnpm-workspace.yaml` mit reinen pnpm-Einstellungen ist in einem eigenständigen Kundenrepo zulässig; eine eigene Workspace-Paketliste wird abgelehnt.
 
 Weiter: [Plugin-SDK](plugin-sdk), [Konfiguration](configuration), [API](api).
+
+## Admin
+
+`@kieksme/csp-plugin-admin` stellt eine OIDC-geschützte JSON-API unter `/admin/api/v1`, einen serverseitigen Modulvertrag für Admin-Erweiterungen, optionalen PostgreSQL-Zugriff für Module (`CSP_ADMIN_DATABASE_URL`) und eine Admin-Oberfläche (SPA) unter `/admin` bereit. Es ist in `apps/demo` registriert, in `apps/northstar` und der Kunden-Vorlage nicht; ein Modulvertrag im Browser gehört nicht zu dieser Version. Es hat keine verpflichtenden Plugin-Abhängigkeiten, andere Plugins können es über `requires` oder `optionalRequires` voraussetzen. [Einrichtung, Konfiguration und Modulvertrag](admin).
+
+`@kieksme/csp-plugin-admin-realtime` (ID `admin-realtime`) ist optional und lädt nach `admin` (`optionalRequires`); ohne `admin` richtet es nichts ein. Es ergänzt `GET /admin/ws` (WebSocket) und lässt `ctx.admin.publish` Ereignisse an angemeldete Admin-Clients verteilen. Es ist in `apps/demo`, `apps/northstar` und der Kunden-Vorlage nicht registriert und erzeugt keine sichtbaren Texte. [Protokoll, Close-Codes und Betriebsgrenzen](admin#echtzeit-updates-adminws).
 
 ## Teams-Support
 
