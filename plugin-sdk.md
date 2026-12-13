@@ -99,9 +99,9 @@ CLI-Mutationen sind für eigenständige Kundenrepos vorgesehen. Ein `pnpm-worksp
 
 `optionalRequires` (Liste von Plugin-IDs, in Manifest und Exporten identisch wie `requires`) beeinflusst nur die Ladereihenfolge: Ist eine dieser IDs in der Plugin-Liste, wird dieses Plugin zuerst eingerichtet; fehlende IDs werden ignoriert. `validatePlugins` verlangt ein Array wohlgeformter IDs, prüft sonst aber nichts. Zyklen über optionale Kanten enden wie bisher in `Circular plugin dependencies`.
 
-Das Admin-Plugin ([Admin-Plugin](admin)) setzt während `setup` das optionale Feld `ServerContext.admin` (`AdminContext`); ohne das Plugin ist es `undefined`. Rein serverseitig:
+Das Admin-Plugin ([Admin-Plugin](admin)) setzt während `setup` das optionale Feld `ServerContext.admin` (`AdminContext`); ohne das Plugin ist es `undefined`. Serverseitig:
 
-- `AdminContext.registerModule({ id, routes })` registriert ein `AdminModule`. `routes` erhält eine gekapselte Fastify-Instanz mit dem Präfix `/admin/api/v1/<id>`. Die ID muss `^[a-z][a-z0-9-]*$` entsprechen, darf nicht `me` sein und muss eindeutig sein. Nur während `setup` möglich.
+- `AdminContext.registerModule({ id, routes })` registriert ein `AdminModule`. `routes` erhält eine gekapselte Fastify-Instanz mit dem Präfix `/admin/api/v1/<id>`. Die ID muss `^[a-z][a-z0-9-]*$` entsprechen, darf nicht `me` oder `modules` sein und muss eindeutig sein. Nur während `setup` möglich. Das Admin-Plugin liefert die IDs der registrierten Module über `GET /admin/api/v1/modules`.
 - `AdminContext.modules.has(id)` prüft, ob ein Modul registriert ist.
 - `AdminContext.identity(request)` liefert die `AdminIdentity` (`id`, `name`, `provider`, optional `oid`, `demo`) einer geschützten Anfrage und wirft außerhalb einer solchen.
 - `AdminContext.publish(topic, payload)` übergibt ein Ereignis auf einem registrierten Thema an den angehängten Echtzeit-Transport (Plugin `admin-realtime`, [Echtzeit-Updates](admin#echtzeit-updates-adminws)); ohne Transport ist es wirkungslos. Es wirft nie.
@@ -113,7 +113,43 @@ Das Admin-Plugin ([Admin-Plugin](admin)) setzt während `setup` das optionale Fe
 - `AdminContext.requireDb(module)` liefert `db` oder wirft `StorageNotConfiguredError` (`code = 'storage_not_configured'`, Feld `module`). Das Admin-Plugin beantwortet ihn in Modulrouten mit 503 „Speicher nicht konfiguriert“. `isStorageNotConfigured(err)` prüft den `code` statt `instanceof`.
 - `AdminMigration` (`{ version, name, sql }`) beschreibt eine Vorwärts-Migration für `db.migrate`. Format, Reihenfolge, Prüfsumme und Lock: [Datenbank und Migrationen](admin#datenbank-und-migrationen).
 
-Ein Paket kann im Manifest optional `"admin": "./admin"` deklarieren und `./admin` exportieren. Die CLI lehnt andere Werte oder einen fehlenden Export ab, importiert `./admin` aber nicht in `portal.browser.ts` oder `portal.server.ts`.
+Ein Paket kann im Manifest optional `"admin": "./admin"` deklarieren und `./admin` exportieren. Die CLI lehnt andere Werte oder einen fehlenden Export ab, importiert `./admin` aber nicht in `portal.browser.ts` oder `portal.server.ts`; `csp build-admin` baut den Admin-Teil stattdessen in die Admin-SPA der Instanz.
+
+### Browser-Teil: `AdminBrowserPlugin`
+
+Der Browser-Teil eines Admin-Moduls ist ein `AdminBrowserPlugin` (nur Typen im SDK, dazu `AdminApiError` und `isAdminApiError`). Er beschreibt Navigationsabschnitte; die Admin-SPA rendert deren Komponenten mit einem `AdminBrowserContext` (`locale`, `t`, `identity` ohne Token, `api`, `subscribe`). `subscribe<T>(topic, { onState, onEvent, onConnection })` abonniert ein Echtzeit-Thema über den geteilten WebSocket der Admin-SPA (`/admin/ws`) und gibt eine Funktion zurück, die das Abonnement beendet; das Token erhält der Modulcode nie. Ohne `admin-realtime` meldet `onConnection` `offline`, und das Modul fragt seine REST-Route selbst ab.
+
+```tsx
+import type { AdminBrowserContext, AdminBrowserPlugin } from '@kieksme/csp-sdk';
+
+function Items({ api, identity, t }: AdminBrowserContext) {
+  // `api` ergänzt das Bearer-Token und ruft nur /admin/api/v1/… auf.
+  // Pfad: GET /admin/api/v1/example/items
+  // …
+  return <p>{t('admin-example.hello', { name: identity.name })}</p>;
+}
+
+export default {
+  id: 'admin-example',
+  sdkVersion: '^1.1.0',
+  module: 'example', // ID des Server-Moduls; ohne `module` immer konfiguriert
+  sections: [
+    { id: 'example', label: 'admin-example.nav', order: 10, component: Items },
+  ],
+} satisfies AdminBrowserPlugin;
+```
+
+Es gibt zwei Wege: Ein Paket `csp-plugin-admin-<name>` exportiert den Admin-Teil als `./browser` (die CLI lässt es in `portal.browser.ts` weg), ein bestehendes Plugin mit `cspPlugin.admin` exportiert ihn als `./admin`. Abschnitte erscheinen unter `/admin/<id>`; fehlt das Server-Modul, zeigt die Shell „Modul nicht konfiguriert“. Der Client erlaubt nur `GET` und `POST` unter `/admin/api/v1/`. Modulcode läuft im selben Dokument wie die Shell und ist vertrauenswürdiger Code. Alle Einzelheiten (Prüfung, Zustände, Sicherheit, Build): [Browser-Modulvertrag](admin#browser-modulvertrag).
+
+### Ticket-Quellen: `TicketProvider` und `ServerContext.tickets`
+
+Das Plugin `admin-tickets` ([Modul Tickets](admin#modul-tickets)) setzt während `setup` das optionale Feld `ServerContext.tickets` (`TicketRegistry`); ohne das Plugin ist es `undefined`. Andere Plugins melden darüber Ticketquellen an, ohne den Kern zu ändern; `optionalRequires: ['admin-tickets']` sichert die Ladereihenfolge.
+
+- `TicketRegistry.registerProvider(provider)` meldet einen `TicketProvider` an. Es wirft bei ungültiger (`^[a-z][a-z0-9-]*$`) oder doppelter ID und nach dem Start des Servers (nach `onReady`); die Anmeldung ist nur während `setup` möglich.
+- `TicketProvider`: `id`, `name` (Anzeigename) und `fetchSince(since, { signal })`. `since` ist eine Epoche in Millisekunden; die Funktion liefert neue oder geänderte Tickets seit dann (mehr zu liefern ist erlaubt) und wirft bei einem Fehler, statt ein leeres Array zu liefern.
+- `TicketEvent`: `externalId` (stabil, je Quelle eindeutig), `source` (gleich der Provider-ID), `createdAt` (Epoche in Millisekunden, Zeitpunkt der Entstehung in der Quelle), `title`, optional `severity` (ganze Zahl, quellendefiniert), `status` (vom Provider lokalisierter Anzeigetext) und `href` (absolutes `http:` oder `https:` ohne Zugangsdaten).
+
+Regeln, Zustände und ein vollständiges Beispiel: [Eigenen Ticket-Provider anbinden](admin#eigenen-ticket-provider-anbinden).
 
 ## Mehrsprachigkeit
 
@@ -189,7 +225,23 @@ Statusauskünfte beziehen sich ausschließlich auf einen zum Problem passenden M
 
 ## Chat-Engine und Support-Plugin
 
-`ServerContext.chat` ist optional und wird vom Chat-Plugin als `ChatEngine` mit `stream(messages, signal)` bereitgestellt. Ereignisse: `responder`, `sources`, `delta`, `done`. Der Core initialisiert `requires` vor dem abhängigen Plugin und lehnt zyklische Abhängigkeiten ab. `PublicConfig.chatSupport` wählt die gespeicherte Support-UI; `ChatResponder` beschreibt weiter nur KI-Absender. Menschliche Absender werden durch Support-Nachrichten getrennt gekennzeichnet. Siehe [Teams-Support](teams-support).
+`ServerContext.chat` ist optional und wird vom Chat-Plugin als `ChatEngine` mit `stream(messages, signal)` und `observe(observer)` bereitgestellt. Ereignisse: `responder`, `sources`, `delta`, `done`. Der Core initialisiert `requires` vor dem abhängigen Plugin und lehnt zyklische Abhängigkeiten ab. `PublicConfig.chatSupport` wählt die gespeicherte Support-UI; `ChatResponder` beschreibt weiter nur KI-Absender. Menschliche Absender werden durch Support-Nachrichten getrennt gekennzeichnet. Siehe [Teams-Support](teams-support).
+
+### Chat-Beobachter
+
+`ChatEngine.observe?(observer: ChatObserver): () => void` ist ein optionales Mitglied (bestehende Implementierungen bleiben gültig, wer es braucht, prüft `ctx.chat?.observe`) und liefert die Funktion zum Abmelden. Das Chat-Plugin ruft die Beobachter für jede `POST /api/v1/chat`-Anfrage auf, die die Prüfungen 409, 400 und 429 bestanden hat, mit genau einem `ChatRequestEvent` (`type: 'request'`: `requestId`, `conversationId`, `at`, `message`) und genau einem `ChatFinishedEvent` (`type: 'finished'`: zusätzlich `startedAt`, `durationMs`, `result` `ok`/`error`/`aborted`, `provider` `openai`/`azure`/`ollama`/`demo`, `responderRole` oder `null`, `sourceIds`, `answer` nur bei `ok`, höchstens 16000 Zeichen). Ein Zeitlimit zählt als `error`, nur ein getrennter Client als `aborted`.
+
+Semantik: Die Aufrufe werden **nicht erwartet** (Rückgabe `void` oder `Promise`), synchrone Ausnahmen und abgelehnte Promises werden verworfen und ändern weder Statuscode noch Header oder SSE-Bytes noch das Zeitverhalten des Chats. Die Ereignisse enthalten Nachrichtentext (Frage und Antwort), aber nie IP-Adresse, Header oder Identität; Beobachter müssen den Text als personenbezogene Daten behandeln. Sie gelten nur für `POST /api/v1/chat`, nicht für Support-Gespräche (Teams, Slack, Telegram) und nicht für `ChatEngine.stream`. Ohne Beobachter fällt keine Mehrarbeit an. Der Body von `POST /api/v1/chat` akzeptiert dazu optional `conversationId` (UUID); ohne ihn erzeugt der Server je Anfrage eine neue. Ein Beispiel ist das Modul [Chats](admin#modul-chats).
+
+### Einmal-Vervollständigung
+
+`ChatEngine.complete?(input: ChatCompletionInput): Promise<string>` ist ein weiteres optionales Mitglied (wer es braucht, prüft `ctx.chat?.complete`). `ChatCompletionInput` ist `{ messages: { role: 'system' | 'user' | 'assistant'; content: string }[]; model?: string; maxTokens: number; signal: AbortSignal }`. Das Chat-Plugin führt damit eine einmalige Vervollständigung **ohne Tools** mit dem Provider des Chats (`CSP_CHAT_PROVIDER`), demselben Transport (optionaler Proxy) und `store: false` bei OpenAI und Azure aus; `model` überschreibt `CSP_CHAT_MODEL` (je Modell wird ein Provider zwischengespeichert). Die Methode liefert nur den Text, nie Schlüssel, URLs oder Providertexte; Fehler sind ein generischer `Error`. Sie zählt nicht gegen `CSP_CHAT_RATE_LIMIT` oder `CSP_CHAT_CONCURRENCY` und löst keine Beobachter-Ereignisse aus. Im Chat-Demo-Modus (kein Provider) ist sie nicht definiert. Der Aufrufer ist für Kosten, Zeitlimit und den Datenschutz der gesendeten Texte verantwortlich ([Datenschutz der Themenklassifikation](security#datenschutz-der-themenklassifikation)).
+
+### Dienstregister und Lese-Schnittstelle
+
+`AdminContext` hat ein kleines Dienstregister, über das ein Admin-Plugin einem anderen eine schmale, versionierte Schnittstelle anbietet, ohne es zu importieren: `provideService(name: string, service: unknown): void` (Name `^[a-z][a-z0-9-]*$`; wirft bei ungültigem oder doppeltem Namen) und `service<T>(name: string): T | undefined` (`undefined`, solange niemand den Dienst anbietet). Der Aufrufer sollte den Dienst bei Bedarf abfragen und nicht beim Start merken; die Typangabe `T` wird nicht geprüft.
+
+Der Typ `AdminChatsReaderV1` beschreibt den Dienst `chats` von `admin-chats`: `{ version: 1; contentStored: boolean; retentionDays: number; listForClassification(query): Promise<{ items; next }> }`. `query` ist `{ lastActivityFrom: number; lastActivityTo: number; limit: number; after?: { at: number; id: string } }` (Epoch-ms, beide Grenzen inklusive), `items` sind `{ id, startedAt, lastActivityAt, userMessages: string[] }`, `next` ist die Position des letzten Eintrags einer vollen Seite oder `null`. Die Schnittstelle liefert nur Nutzernachrichten (höchstens 5 je Gespräch, je höchstens 1000 Zeichen), aufsteigend nach `(lastActivityAt, id)`; Gespräche ohne Nutzertext entfallen, bei `contentStored: false` ist das Ergebnis leer ([Lese-Schnittstelle `chats`](admin.md#lese-schnittstelle-chats)).
 
 ### MCP-Server und MCP Apps
 

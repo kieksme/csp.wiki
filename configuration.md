@@ -125,15 +125,16 @@ Beide Zuordnungen sind optional. IDs haben Vorrang vor normalisierten Namen. Lok
 
 ### Plugins auswählen
 
-| Paket                                | Funktion                                                                                           |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `@kieksme/csp-plugin-contact`        | Hotline und Notfallkontakt.                                                                        |
-| `@kieksme/csp-plugin-signl4`         | Teamprofile, Avatare, Schichten, vCards und aktuelle Alerts.                                       |
-| `@kieksme/csp-plugin-kuma`           | Öffentlicher Systemstatus aus Uptime Kuma.                                                         |
-| `@kieksme/csp-plugin-content`        | Prozesse, Ticketlinks/-vorlagen und FAQ.                                                           |
-| `@kieksme/csp-plugin-chat`           | Chat mit OpenAI, Azure OpenAI oder Ollama und Quellen der eigenen Instanz.                         |
-| `@kieksme/csp-plugin-admin`          | Geschützte Admin-API unter `/admin/api/v1` und Admin-Oberfläche unter `/admin` mit OIDC-Anmeldung. |
-| `@kieksme/csp-plugin-admin-realtime` | WebSocket-Hub für Live-Updates unter `/admin/ws` (benötigt `admin`; optional).                     |
+| Paket                                | Funktion                                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `@kieksme/csp-plugin-contact`        | Hotline und Notfallkontakt.                                                                                 |
+| `@kieksme/csp-plugin-signl4`         | Teamprofile, Avatare, Schichten, vCards und aktuelle Alerts.                                                |
+| `@kieksme/csp-plugin-kuma`           | Öffentlicher Systemstatus aus Uptime Kuma.                                                                  |
+| `@kieksme/csp-plugin-content`        | Prozesse, Ticketlinks/-vorlagen und FAQ.                                                                    |
+| `@kieksme/csp-plugin-chat`           | Chat mit OpenAI, Azure OpenAI oder Ollama und Quellen der eigenen Instanz.                                  |
+| `@kieksme/csp-plugin-admin`          | Geschützte Admin-API unter `/admin/api/v1` und Admin-Oberfläche unter `/admin` mit OIDC-Anmeldung.          |
+| `@kieksme/csp-plugin-admin-realtime` | WebSocket-Hub für Live-Updates unter `/admin/ws` (benötigt `admin`; optional).                              |
+| `@kieksme/csp-plugin-admin-topics`   | Trendende Themen per Modellklassifikation der KI-Chats (benötigt `admin`, `admin-chats`, `chat`; optional). |
 
 Die Kunden-Vorlage installiert Kontakt, Inhalte und Chat. Ein Plugin muss installiert, in den Paketabhängigkeiten deklariert und SDK-kompatibel sein. Auch externe kompatible Plugins sind möglich; deren zusätzliche Konfiguration richtet sich nach ihrer eigenen Dokumentation.
 
@@ -366,6 +367,39 @@ Beide Berechtigungsregeln zusammen: eine genügt. Mit `CSP_DEMO=true` und ohne j
 
 `CSP_ADMIN_DATABASE_URL` ist ein Runtime-Secret: nie in `publicConfig`, Browser-Bundle, Logs oder Fehlermeldungen. Ohne Wert startet das Portal unverändert, speicherabhängige Admin-Module antworten mit 503 „Speicher nicht konfiguriert“. Mit `CSP_DEMO=true` wird der Wert ignoriert. Ein ungültiger Wert bricht den Start ab, auch im Demo-Modus. Die Datenbank ist unabhängig von `CSP_CHAT_DATABASE_URL`. Details: [Datenbank und Migrationen](admin#datenbank-und-migrationen).
 
+### Admin-Chats
+
+Das Plugin `@kieksme/csp-plugin-admin-chats` ([Modul Chats](admin#modul-chats)) liest diese Variablen ausschließlich zur Laufzeit am API-Host. Sie sind rein serverseitig und gehören nie zu `publicConfig` oder zum Browser-Bundle. Leere Strings zählen als nicht gesetzt; ein ungültiger Wert bricht den Start mit einer Meldung ab, die die Variable nennt. Sie werden nur geprüft, wenn das Plugin installiert ist. Im Demo-Modus (`CSP_DEMO=true`) wird `CSP_ADMIN_CHATS_STORE_CONTENT` ignoriert (Live-Text wird dort nie gespeichert).
+
+| Variable                         | Zweck                                                                                      | Pflicht | Standard | Grenzen                                     | Build/Runtime   |
+| -------------------------------- | ------------------------------------------------------------------------------------------ | ------- | -------- | ------------------------------------------- | --------------- |
+| `CSP_ADMIN_CHATS_RETENTION_DAYS` | Aufbewahrung von Nachrichten, Ereignissen und Unterhaltungen in Tagen                      | nein    | `30`     | ganze Zahl von 1 bis 365; kein „unbegrenzt“ | Runtime, Server |
+| `CSP_ADMIN_CHATS_STORE_CONTENT`  | Nachrichtentext (Frage und Antwort) speichern; `false` zählt nur und speichert keinen Text | nein    | `true`   | `true` oder `false`                         | Runtime, Server |
+
+Ohne `CSP_ADMIN_DATABASE_URL` zeichnet das Modul nicht auf (außerhalb des Demo-Modus antworten die Routen mit 503). Datenschutz, Bereinigung und Löschkonzept: [Sicherheit und Daten](security#datenschutz-der-chat-aufzeichnung).
+
+### Admin-Tickets
+
+Das Plugin `@kieksme/csp-plugin-admin-tickets` ([Modul Tickets](admin#modul-tickets)) liest diese Variable ausschließlich zur Laufzeit am API-Host. Sie ist rein serverseitig und gehört nie zu `publicConfig` oder zum Browser-Bundle. Ein leerer String zählt als nicht gesetzt; ein ungültiger Wert bricht den Start mit einer Meldung ab, die die Variable nennt. Sie wird nur geprüft, wenn das Plugin installiert ist. Poll-Intervall (60 Sekunden), Zeitlimit je Provider (15 Sekunden) und Grenzen (1000 Ereignisse je Abruf) sind Konstanten und nicht konfigurierbar.
+
+| Variable                           | Zweck                                                                       | Pflicht | Standard | Grenzen                                     | Build/Runtime   |
+| ---------------------------------- | --------------------------------------------------------------------------- | ------- | -------- | ------------------------------------------- | --------------- |
+| `CSP_ADMIN_TICKETS_RETENTION_DAYS` | Aufbewahrung gespeicherter Tickets (nach Zeitpunkt der Entstehung) in Tagen | nein    | `30`     | ganze Zahl von 1 bis 365; kein „unbegrenzt“ | Runtime, Server |
+
+Ohne `CSP_ADMIN_DATABASE_URL` zählt das Modul nicht (außerhalb des Demo-Modus antworten die Routen mit 503). Der Vergleich mit dem Vorfenster ist nur belastbar, wenn die Aufbewahrung mindestens das Doppelte des Fensters beträgt (für das Fenster `30d` also mindestens 60). Datenschutz, Bereinigung und Löschkonzept: [Sicherheit und Daten](security#datenschutz-der-ticket-erfassung).
+
+### Admin-Topics
+
+Das Plugin `@kieksme/csp-plugin-admin-topics` ([Modul Topics](admin#modul-topics)) liest diese Variablen ausschließlich zur Laufzeit am API-Host. Sie sind rein serverseitig und gehören nie zu `publicConfig` oder zum Browser-Bundle. Leere Strings zählen als nicht gesetzt; ein ungültiger Wert bricht den Start mit einer Meldung ab, die die Variable nennt. Sie werden nur geprüft, wenn das Plugin installiert ist.
+
+| Variable                              | Zweck                                                                                            | Pflicht                                                                  | Standard                   | Grenzen                            | Build/Runtime   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | -------------------------- | ---------------------------------- | --------------- |
+| `CSP_ADMIN_TOPICS_INTERVAL_MINUTES`   | Abstand zwischen den Klassifikationsläufen in Minuten                                            | nein                                                                     | `15`                       | ganze Zahl von 1 bis 1440          | Runtime, Server |
+| `CSP_ADMIN_TOPICS_MODEL`              | Modell oder Deployment der Klassifikation (ein kleines Modell hält die Kosten niedrig)           | nein                                                                     | `CSP_CHAT_MODEL` des Chats | Zeichenkette mit 1 bis 100 Zeichen | Runtime, Server |
+| `CSP_ADMIN_TOPICS_DAILY_TOKEN_BUDGET` | Tagesbudget an **geschätzten** Token je UTC-Tag (`Zeichen / 3`); schützt vor unbegrenzten Kosten | im Betrieb ja, sonst läuft nichts (`not_configured`); im Demo-Modus nein | keiner                     | ganze Zahl von 1000 bis 100000000  | Runtime, Server |
+
+Das Modell, der Anbieter und der Proxy kommen vom Chat-Plugin (`CSP_CHAT_PROVIDER`, `CSP_CHAT_PROXY_URL` und die Schlüssel des Anbieters); das Plugin hat keine eigenen Schlüssel. Außerhalb des Demo-Modus braucht die Klassifikation `CSP_ADMIN_DATABASE_URL`, das Plugin `admin-chats` mit gespeichertem Text (`CSP_ADMIN_CHATS_STORE_CONTENT` nicht `false`) und ein Chat-Plugin mit Anbieter (nicht `CSP_CHAT_DEMO`); sonst antwortet `trending` mit 503 und `status` nennt den Grund ([Zustände](admin#aktivierung-und-zustände)). Chat-Inhalt geht maskiert an den Modellanbieter: [Sicherheit und Daten](security#datenschutz-der-themenklassifikation).
+
 ## Admin-Realtime-Plugin
 
 Das optionale Plugin `@kieksme/csp-plugin-admin-realtime` ([Echtzeit-Updates](admin#echtzeit-updates-adminws)) liest diese Variablen ausschließlich zur Laufzeit am API-Host. Sie sind rein serverseitig und gehören nie zu `publicConfig` oder zum Browser-Bundle. Leere Strings zählen als nicht gesetzt. Sie werden nur geprüft, wenn das Plugin installiert ist; ein ungültiger Wert bricht den Start ab, die Fehlermeldung nennt nur Variable und Regel, nie den Wert. Alle Variablen sind optional.
@@ -383,6 +417,16 @@ Das optionale Plugin `@kieksme/csp-plugin-admin-realtime` ([Echtzeit-Updates](ad
 | `CSP_ADMIN_WS_AUTH_TIMEOUT_SECONDS`         | Zeit bis zur ersten `auth`-Nachricht (Close 4401)                             | nein    | `10`                           | ganze Zahl von 1 bis 60                                                    | Runtime, Server |
 
 Feste Werte ohne Konfiguration: Ereignisgrenze 256 KiB, Snapshot-Timeout 5 Sekunden, Themenformat und höchstens 64 Zeichen je Thema. Der eigene Origin folgt `CSP_TRUST_PROXY`; hinter einem TLS-terminierenden Proxy daher `CSP_TRUST_PROXY=true` oder den öffentlichen Origin in `CSP_ADMIN_WS_ALLOWED_ORIGINS` setzen. Der Hub läuft im API-Prozess: ein Replikat mit der Strategie `Recreate`.
+
+## Admin-Teil von Kuma
+
+Der Admin-Teil von `@kieksme/csp-plugin-kuma` ([Admin-Teil von Kuma](admin#admin-teil-von-kuma)) ist nur wirksam, wenn das Plugin `admin` installiert ist. Die Variable wird erst dann geprüft (nicht im öffentlichen `configSchema`); ohne `admin` hat jeder Wert keine Wirkung und verhindert den Start nicht. Sie gehört nie zu `publicConfig` oder zum Browser-Bundle. Ein leerer String zählt als nicht gesetzt. Ein ungültiger Wert bricht den Start ab; die Fehlermeldung nennt die Variable und die Regel, nie den Wert.
+
+| Variable                            | Zweck                                                                          | Pflicht | Standard | Grenzen                                   | Build/Runtime   |
+| ----------------------------------- | ------------------------------------------------------------------------------ | ------- | -------- | ----------------------------------------- | --------------- |
+| `CSP_ADMIN_STATUS_INTERVAL_SECONDS` | Abstand der Abrufe der Statusseite durch den Poller des Admin-Teils (Sekunden) | nein    | `30`     | ganze Zahl von 5 bis 300; nur mit `admin` | Runtime, Server |
+
+Der Poller läuft einmal je Prozess, unabhängig von der Zahl der Admin-Clients, und umgeht den 30-Sekunden-Cache des öffentlichen Plugins. Kuma sieht damit höchstens einen Abruf je Intervall (je ein Aufruf der beiden Statusseiten-Endpunkte) vom Poller plus höchstens einen je 30 Sekunden vom öffentlichen Portal; beides sind lesende Abrufe der öffentlichen Statusseite. Ein kürzeres Intervall erhöht die Last auf Kuma, ein längeres macht „live“ weniger aktuell. `CSP_KUMA_URL` und `CSP_KUMA_SLUG` gelten unverändert (siehe [SIGNL4 und Uptime Kuma](#signl4-und-uptime-kuma)); es gibt keinen zweiten Kuma-Zugang.
 
 ## Datadog
 
