@@ -22,10 +22,25 @@ Ein Plugin ist ein öffentlich installierbares ESM-npm-Paket mit getrennten Expo
     "sdkVersion": "^<sdk-version>",
     "requires": [],
     "browser": "./browser",
-    "server": "./server"
+    "server": "./server",
+    "kind": "connector",
+    "provides": ["status"],
+    "egress": "operator"
   }
 }
 ```
+
+### Manifest
+
+`kind`, `provides` und `egress` sind Pflicht; unbekannte Felder werden abgelehnt (`parsePluginManifest` im SDK, Prüfung durch die CLI beim Registrieren und bei `csp validate`).
+
+| Feld       | Werte                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `kind`     | `connector`, `content`, `channel`, `assistant`, `admin`, `admin-module`, `analytics`                         |
+| `provides` | Liste von Fähigkeiten (`^[a-z][a-z0-9-]*$`, höchstens 32, ohne Doppelte); leer, wenn das Plugin keine bietet |
+| `egress`   | `none` (kein Fremdsystem), `operator` (nur vom Betreiber konfigurierte Ziele), `external` (Drittanbieter)    |
+
+`egress` beschreibt das Verhalten des Plugins, nicht die Konfiguration einer Instanz. Die Bedeutung und `csp validate --offline` stehen unter [Art, Fähigkeiten und Außenkommunikation](plugins#art-fähigkeiten-und-außenkommunikation).
 
 `<sdk-version>` im Manifest durch die installierte Version von `@kieksme/csp-sdk` ersetzen. Browser und Server lesen denselben Wert aus dem Plugin-Manifest; das vermeidet auseinanderlaufende Versionsangaben.
 
@@ -103,7 +118,7 @@ Das Admin-Plugin ([Admin-Plugin](admin)) setzt während `setup` das optionale Fe
 
 - `AdminContext.registerModule({ id, routes })` registriert ein `AdminModule`. `routes` erhält eine gekapselte Fastify-Instanz mit dem Präfix `/admin/api/v1/<id>`. Die ID muss `^[a-z][a-z0-9-]*$` entsprechen, darf nicht `me` oder `modules` sein und muss eindeutig sein. Nur während `setup` möglich. Das Admin-Plugin liefert die IDs der registrierten Module über `GET /admin/api/v1/modules`.
 - `AdminContext.modules.has(id)` prüft, ob ein Modul registriert ist.
-- `AdminContext.identity(request)` liefert die `AdminIdentity` (`id`, `name`, `provider`, optional `oid`, `demo`) einer geschützten Anfrage und wirft außerhalb einer solchen.
+- `AdminContext.identity(request)` liefert die `AdminIdentity` (`id`, `name`, `provider`, `role`, optional `oid`, `demo`) einer geschützten Anfrage und wirft außerhalb einer solchen. `AdminModule.writeRole` (Standard `operator`) legt fest, welche Rolle andere Methoden als `GET` und `HEAD` brauchen; der Server prüft das vor der Route.
 - `AdminContext.publish(topic, payload)` übergibt ein Ereignis auf einem registrierten Thema an den angehängten Echtzeit-Transport (Plugin `admin-realtime`, [Echtzeit-Updates](admin#echtzeit-updates-adminws)); ohne Transport ist es wirkungslos. Es wirft nie.
 - `AdminContext.registerTopic(topic, { snapshot?, authorize? })` registriert ein Echtzeit-Thema (`isAdminTopic` prüft das Format, es wirft bei ungültigem oder doppeltem Namen); `AdminContext.topic(topic)` liefert die Optionen (`AdminTopicOptions`).
 - `AdminContext.authenticate(token, { ip? })` prüft ein Bearer-Token wie der REST-Wächter und liefert `AdminAuthResult` (`{ ok: true, identity, expiresAt? }` oder `{ ok: false, reason }`).
@@ -141,9 +156,23 @@ export default {
 
 Es gibt zwei Wege: Ein Paket `csp-plugin-admin-<name>` exportiert den Admin-Teil als `./browser` (die CLI lässt es in `portal.browser.ts` weg), ein bestehendes Plugin mit `cspPlugin.admin` exportiert ihn als `./admin`. Abschnitte erscheinen unter `/admin/<id>`; fehlt das Server-Modul, zeigt die Shell „Modul nicht konfiguriert“. Der Client erlaubt nur `GET` und `POST` unter `/admin/api/v1/`. Modulcode läuft im selben Dokument wie die Shell und ist vertrauenswürdiger Code. Alle Einzelheiten (Prüfung, Zustände, Sicherheit, Build): [Browser-Modulvertrag](admin#browser-modulvertrag).
 
-### Ticket-Quellen: `TicketProvider` und `ServerContext.tickets`
+### Fähigkeiten: `ServerContext.capabilities`
 
-Das Plugin `admin-tickets` ([Modul Tickets](admin#modul-tickets)) setzt während `setup` das optionale Feld `ServerContext.tickets` (`TicketRegistry`); ohne das Plugin ist es `undefined`. Andere Plugins melden darüber Ticketquellen an, ohne den Kern zu ändern; `optionalRequires: ['admin-tickets']` sichert die Ladereihenfolge.
+Plugins bieten sich Verträge über `ctx.capabilities` an, ohne den Kern zu ändern. Die Ids stehen im Manifest unter `cspPlugin.provides`. `capabilities.provide(id, impl)` ist nur während `setup` möglich und wirft, wenn die Id schon vergeben ist; `capabilities.get(id)` liefert die Umsetzung oder `undefined`. `optionalRequires` sichert die Ladereihenfolge.
+
+| Id                | Vertrag                                                                                       | Anbieter         |
+| ----------------- | --------------------------------------------------------------------------------------------- | ---------------- |
+| `duty`            | `() => Promise<string[]>`: echte, frische Dienstidentitäten, nie aus Demo-Plänen              | `signl4`         |
+| `chat-auth`       | `(authorization?) => Promise<{ tenantId, userId }>`: Authentifizierung des Support-Transports | Support-Laufzeit |
+| `ticket-registry` | `TicketRegistry`: Quellen melden hier Tickets an                                              | `admin-tickets`  |
+
+Plugins, die Werkzeuge beisteuern, tragen `optionalRequires: ['mcp']` ein (Ladereihenfolge) und rufen `ctx.capabilities.get('mcp-tools')?.register(tool)` in `setup` auf; `localJson(ctx, url)` liest dafür eine eigene API-Route in-process. `ctx.plugins` (installierte Plugin-IDs) und `ctx.origins` (`CSP_ALLOWED_ORIGINS`) stehen im Server-Kontext.
+
+`createCapabilityRegistry()` baut eine Registry für Tests mit eigenem Kontext.
+
+### Ticket-Quellen: `TicketProvider` und die Fähigkeit `ticket-registry`
+
+Das Plugin `admin-tickets` ([Modul Tickets](admin#modul-tickets)) bietet während `setup` die Fähigkeit `ticket-registry` (`TicketRegistry`) an; ohne das Plugin liefert `ctx.capabilities.get('ticket-registry')` `undefined`. Andere Plugins melden darüber Ticketquellen an, ohne den Kern zu ändern; `optionalRequires: ['admin-tickets']` sichert die Ladereihenfolge.
 
 - `TicketRegistry.registerProvider(provider)` meldet einen `TicketProvider` an. Es wirft bei ungültiger (`^[a-z][a-z0-9-]*$`) oder doppelter ID und nach dem Start des Servers (nach `onReady`); die Anmeldung ist nur während `setup` möglich.
 - `TicketProvider`: `id`, `name` (Anzeigename) und `fetchSince(since, { signal })`. `since` ist eine Epoche in Millisekunden; die Funktion liefert neue oder geänderte Tickets seit dann (mehr zu liefern ist erlaubt) und wirft bei einem Fehler, statt ein leeres Array zu liefern.
@@ -249,7 +278,7 @@ Der Typ `AdminChatsReaderV1` beschreibt den Dienst `chats` von `admin-chats`: `{
 
 ### Chat-Verlauf, Diktieren und Übergabe
 
-KI- und Support-Chat verwenden denselben Tastatur- und Scrollvertrag. Das Eingabefeld bleibt außerhalb des begrenzten Verlaufs; beim Lesen älterer Nachrichten folgt der Verlauf nicht ungefragt neuen Antworten. OpenAI-Spracheingabe ergänzt einen bearbeitbaren Entwurf. Support-Transport und SIGNL4 können über die optionalen serverseitigen `ServerContext.authenticateChat` und `ServerContext.onDuty` die vorhandene Authentifizierung sowie ausschließlich echte, frische Dienstidentitäten bereitstellen. `onDuty` liefert Dienstplan-IDs, keine Plattform-Accounts oder öffentliche Tokens. [Chat-Vertrag und API](chat).
+KI- und Support-Chat verwenden denselben Tastatur- und Scrollvertrag. Das Eingabefeld bleibt außerhalb des begrenzten Verlaufs; beim Lesen älterer Nachrichten folgt der Verlauf nicht ungefragt neuen Antworten. OpenAI-Spracheingabe ergänzt einen bearbeitbaren Entwurf. Support-Transport und SIGNL4 stellen über die Fähigkeiten `chat-auth` und `duty` (siehe [Fähigkeiten](#fähigkeiten-servercontextcapabilities)) die vorhandene Authentifizierung sowie ausschließlich echte, frische Dienstidentitäten bereit. `duty` liefert Dienstplan-IDs, keine Plattform-Accounts oder öffentliche Tokens. [Chat-Vertrag und API](chat).
 
 ## Angemeldetes Konto im Portal-Header
 

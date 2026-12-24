@@ -28,6 +28,39 @@ Die Plugins `contact`, `signl4`, `kuma`, `content`, `chat` und `datadog` stellen
 
 `apps/demo` registriert alle Plugins einschließlich `admin` (Admin-Oberfläche unter `/admin`, nur im Demo-Modus mit `CSP_DEMO=true`) `admin-chats`, `admin-tickets` und `admin-topics`. `apps/northstar` und `templates/customer` registrieren Kontakt, Inhalte und Chat. Teams, Slack und Telegram benötigen `chat`; `admin-chats` benötigt `chat` (und lädt nach `admin`, wenn es installiert ist); `admin-tickets` benötigt `admin`; `admin-topics` hat nur weiche Abhängigkeiten (`admin`, `admin-chats`, `chat`); die übrigen mitgelieferten Plugins, auch `admin`, haben keine verpflichtenden Plugin-Abhängigkeiten; der Chat verwendet die Wissensquellen der tatsächlich installierten Plugins.
 
+## Art, Fähigkeiten und Außenkommunikation
+
+Jedes Plugin deklariert im Manifest (`cspPlugin` der package.json) drei Pflichtfelder. Die CLI lehnt Plugins ohne gültige Angaben ab ([Plugin-SDK](plugin-sdk#manifest)).
+
+- `kind`: Rolle im Produkt. `connector` liest Daten aus einem Fremdsystem, `content` liefert Inhalte der Instanz, `channel` ist ein Support-Transport mit menschlicher Übernahme, `assistant` beantwortet Fragen per KI, `admin` ist der Rahmen des Operations-Portals, `admin-module` erweitert ihn, `analytics` misst Nutzung.
+- `provides`: Fähigkeiten, die das Plugin der Instanz bereitstellt.
+- `egress`: ausgehender Verkehr. `none` spricht mit keinem Fremdsystem, `operator` nur mit Zielen, die der Betreiber konfiguriert (diese können intern sein, das Ziel ist zu prüfen), `external` spricht konstruktionsbedingt mit einem Drittanbieter-Dienst.
+
+<!-- plugins:start -->
+
+| Plugin           | Art            | Fähigkeiten                               | Außenkommunikation |
+| ---------------- | -------------- | ----------------------------------------- | ------------------ |
+| `admin`          | `admin`        | `admin-host`                              | Ziel vom Betreiber |
+| `admin-chats`    | `admin-module` | `admin-module`                            | keine              |
+| `admin-realtime` | `admin-module` | `admin-module`, `admin-transport`         | keine              |
+| `admin-tickets`  | `admin-module` | `admin-module`, `ticket-registry`         | keine              |
+| `admin-topics`   | `admin-module` | `admin-module`                            | Ziel vom Betreiber |
+| `chat`           | `assistant`    | `chat-engine`                             | Ziel vom Betreiber |
+| `contact`        | `content`      | `hotline`                                 | keine              |
+| `content`        | `content`      | `faq`, `processes`, `ticket-links`        | keine              |
+| `datadog`        | `connector`    | `duty`, `team`, `status`, `cases`         | externer Dienst    |
+| `kuma`           | `connector`    | `status`                                  | Ziel vom Betreiber |
+| `mcp`            | `assistant`    | `mcp-server`, `mcp-tools`                 | keine              |
+| `signl4`         | `connector`    | `duty`, `team`, `alerts`, `ticket-source` | externer Dienst    |
+| `slack`          | `channel`      | `support-transport`                       | externer Dienst    |
+| `swetrix`        | `analytics`    | `analytics`                               | externer Dienst    |
+| `teams`          | `channel`      | `support-transport`                       | externer Dienst    |
+| `telegram`       | `channel`      | `support-transport`                       | externer Dienst    |
+
+<!-- plugins:end -->
+
+`csp validate --offline` prüft die Plugin-Auswahl eines Profils gegen `egress`: Ein Plugin mit `external` lässt die Prüfung scheitern, Plugins mit `operator` erscheinen als „Prüfen“ (das konfigurierte Ziel muss intern sein). Die Prüfung bewertet nur die Manifeste, nicht die tatsächlich konfigurierten Adressen. Sie ersetzt keine Netzwerkrichtlinie am Betriebsort.
+
 ## CLI verwenden
 
 Im eigenständigen Kundenrepo:
@@ -66,7 +99,7 @@ Weiter: [Plugin-SDK](plugin-sdk), [Konfiguration](configuration), [API](api).
 
 ## Admin-Tickets
 
-`@kieksme/csp-plugin-admin-tickets` benötigt `admin` (harte Abhängigkeit). Es zählt Tickets aus beliebig vielen optionalen Quellen, speichert sie dedupliziert (nach Entstehungszeit der Quelle) und liefert sie schreibgeschützt als Admin-Modul `tickets` (`/admin/api/v1/tickets`) samt Abschnitt „Tickets“ in der Admin-Oberfläche. Quellen melden andere Plugins über `ctx.tickets?.registerProvider(…)` an (`TicketProvider`, [Plugin-SDK](plugin-sdk#ticket-quellen-ticketprovider-und-servercontexttickets)); `@kieksme/csp-plugin-signl4` tut das mit `optionalRequires: ['admin-tickets']`, nur lesend und nur, wenn `admin-tickets` installiert ist. Ohne Datenbank antworten die Routen mit 503, im Demo-Modus zeigt es synthetische Tickets. Der `./browser`-Export ist der Admin-Teil (das Paket fehlt deshalb in `portal.browser.ts`); es ist in `apps/demo` registriert, nicht in `apps/northstar` und der Kunden-Vorlage. Ticket-Titel können personenbezogene Daten tragen: Aufbewahrung (`CSP_ADMIN_TICKETS_RETENTION_DAYS`, Standard 30 Tage) in [Sicherheit und Daten](security#datenschutz-der-ticket-erfassung). Support-Übergaben als Quelle sind ein Folgeauftrag. [Aktivierung, Routen und Tabelle](admin#modul-tickets).
+`@kieksme/csp-plugin-admin-tickets` benötigt `admin` (harte Abhängigkeit). Es zählt Tickets aus beliebig vielen optionalen Quellen, speichert sie dedupliziert (nach Entstehungszeit der Quelle) und liefert sie schreibgeschützt als Admin-Modul `tickets` (`/admin/api/v1/tickets`) samt Abschnitt „Tickets“ in der Admin-Oberfläche. Quellen melden andere Plugins über `ctx.capabilities.get('ticket-registry')?.registerProvider(…)` an (`TicketProvider`, [Plugin-SDK](plugin-sdk#ticket-quellen-ticketprovider-und-die-fähigkeit-ticket-registry)); `@kieksme/csp-plugin-signl4` tut das mit `optionalRequires: ['admin-tickets']`, nur lesend und nur, wenn `admin-tickets` installiert ist. Ohne Datenbank antworten die Routen mit 503, im Demo-Modus zeigt es synthetische Tickets. Der `./browser`-Export ist der Admin-Teil (das Paket fehlt deshalb in `portal.browser.ts`); es ist in `apps/demo` registriert, nicht in `apps/northstar` und der Kunden-Vorlage. Ticket-Titel können personenbezogene Daten tragen: Aufbewahrung (`CSP_ADMIN_TICKETS_RETENTION_DAYS`, Standard 30 Tage) in [Sicherheit und Daten](security#datenschutz-der-ticket-erfassung). Support-Übergaben als Quelle sind ein Folgeauftrag. [Aktivierung, Routen und Tabelle](admin#modul-tickets).
 
 ## Admin-Topics
 
